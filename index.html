@@ -64,6 +64,9 @@ col.c-var{width:auto}col.c-val{width:18%}col.c-dlt{width:18%}col.c-per{width:15%
 
 .colstack{display:flex;flex-direction:column;gap:10px;min-width:0}
 .colstack .panel:last-child{flex:1}
+.sers.in{display:flex;flex-direction:column;justify-content:space-around;gap:2px;flex:1;border-top:1px solid var(--line);padding:3px 12px 0}
+.fut .frow:not(.fhead){height:22px}
+.ser .sh .sk{flex-direction:row;align-items:baseline;gap:6px}.ser .sh2{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ser .sh2 .ss{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ser .sh2 .svars{display:inline;margin:0;flex-shrink:0;font-size:11.5px;white-space:nowrap}
 .frows{padding:4px 12px 2px;font-size:12px;font-variant-numeric:tabular-nums}
 .frow{display:grid;grid-template-columns:46px minmax(0,1fr) 58px 62px;gap:8px;align-items:center;height:16px;border-radius:4px;outline:none}
 .frow>span:nth-child(n+3){text-align:right;white-space:nowrap}
@@ -183,7 +186,7 @@ const KPIS = ["ipc","ipcalim","rem","super","bna","brecha"];
 /* Variables que se muestran solo en el encabezado (no se repiten en los paneles) */
 const SOLO_ENCABEZADO = ["rem","ipc","ipcalim"];
 /* Disposición: cada elemento es una columna-celda; un array apila paneles. "FUT" = apartado de futuros */
-const LAYOUT = [["Precios e inflación","Financiero y cambiario"],["Actividad y consumo","Commodities e insumos"],["FUT","SERIES"]];
+const LAYOUT = [["Precios e inflación","Financiero y cambiario"],["Actividad y consumo","Commodities e insumos"],"FUT"];
 
 // Brecha cambiaria = CCL / BNA billete venta − 1
 function calcBrecha(){
@@ -230,7 +233,7 @@ function panelHTML(cat){
     <td>${deltaHTML(r)}</td>
     <td class="per">${esc(r.periodo||"—")}</td>
     <td class="src">${r.link?`<a href="${r.link}" target="_blank" rel="noopener" title="Abrir ${esc(r.fuente)}" aria-label="Abrir fuente: ${esc(r.fuente)}">↗</a>`:(r.calc?'<span style="color:var(--ink3)" title="Cálculo propio">ƒ</span>':'<span style="color:var(--ink3)" title="Fuente paga">$</span>')}</td>
-  </tr>`).join("")}</tbody></table></div>`;
+  </tr>`).join("")}</tbody></table>${cat==="Commodities e insumos" ? `<div class="sers in">${SERIES_DEF.map(serieHTML).join("")}</div>` : ""}</div>`;
 }
 function futHTML(){
   const p = FUT.pos.map(([m,u,a])=>{ const px=u??a; return {m, px, op:u!=null, dv:u!=null?u-a:null, dp:u!=null?(u/a-1)*100:null}; });
@@ -275,7 +278,7 @@ function showFutTip(x, cx, cy){
 }
 /* ---------- Series de 12 meses: hacienda y carne ---------- */
 const SERIES_DEF = [
-  {id:"inmag", titulo:"Hacienda (INMAG)", unidad:"$/kg vivo", fuente:"Mercado Agroganadero · promedio mensual del índice diario"},
+  {id:"inmag", titulo:"Hacienda (INMAG)", unidad:"$/kg vivo", fuente:"Mercado Agroganadero · promedio mensual"},
   {id:"ipcva", titulo:"Carne vacuna al consumidor", unidad:"$/kg", fuente:"INDEC · precios promedio GBA, 5 cortes"}
 ];
 function pasoLindo(r){ const e=Math.pow(10,Math.floor(Math.log10(r))); const f=r/e; return (f<=1?1:f<=2?2:f<=5?5:10)*e; }
@@ -292,14 +295,14 @@ function serieHTML(def){
   const parcial = s.parcial && ult[0]===s.parcial;
   const mm = (ult[1]/ant[1]-1)*100, ia = ya ? (ult[1]/ya[1]-1)*100 : null;
   // Gráfico
-  const W=420, H=74, L=40, R=10, T=6, B=16;
+  const W=420, H=54, L=40, R=10, T=5, B=14;
   const vals = p.map(x=>x[1]);
   let lo=Math.min(...vals), hi=Math.max(...vals); const pad=(hi-lo||hi*0.05)*0.12; lo-=pad; hi+=pad;
   const paso = pasoLindo((hi-lo)/2); lo=Math.floor(lo/paso)*paso; hi=Math.ceil(hi/paso)*paso;
   const X = i => L + i*(W-L-R)/(n-1), Y = v => T + (hi-v)*(H-T-B)/(hi-lo);
   let grid="";
   for (let v=lo; v<=hi+1e-9; v+=paso){
-    grid += `<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="sg"/><text x="${L-5}" y="${(Y(v)+3).toFixed(1)}" class="sy">${nf(0).format(v)}</text>`;
+    grid += `<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="sg"/>` + ((v<=lo+1e-9 || v>=hi-paso/2) ? `<text x="${L-5}" y="${(Y(v)+3).toFixed(1)}" class="sy">${nf(0).format(v)}</text>` : "");
   }
   let ejeX="";
   p.forEach((x,i)=>{ if (i%3===0 || i===n-1) ejeX += `<text x="${X(i).toFixed(1)}" y="${H-4}" class="sx" text-anchor="${i===0?"start":i===n-1?"end":"middle"}">${esc(x[0])}</text>`; });
@@ -310,9 +313,9 @@ function serieHTML(def){
   const zonas = p.map((x,i)=>{ const x0 = i ? (X(i-1)+X(i))/2 : L, x1 = i<n-1 ? (X(i)+X(i+1))/2 : W-R;
     return `<rect x="${x0.toFixed(1)}" y="${T}" width="${(x1-x0).toFixed(1)}" height="${H-T-B}" class="sz" data-ser="${def.id}:${i}"/>`; }).join("");
   return `<div class="ser">
-    <div class="sh"><div><b>${esc(def.titulo)}</b> <small>${esc(def.unidad)}</small><div class="ss">${esc(def.fuente)}</div></div>
-      <div class="sk"><span class="sv">$ ${nf(0).format(ult[1])}</span><span class="sm">${esc(ult[0])}${parcial?" (parcial)":""}</span></div></div>
-    <div class="svars"><span>Var. mensual ${varHTML(mm)}</span><span>Var. interanual ${varHTML(ia)}${ya?` <small>vs. ${esc(ya[0])}</small>`:""}</span></div>
+    <div class="sh"><div class="st"><b>${esc(def.titulo)}</b> <small>${esc(def.unidad)}</small></div>
+      <div class="sk"><span class="sm">${esc(ult[0])}${parcial?" (parcial)":""}</span><span class="sv">$ ${nf(0).format(ult[1])}</span></div></div>
+    <div class="sh2"><span class="ss">${esc(def.fuente)}</span><span class="svars" title="Mensual: contra ${esc(ant[0])}${ya?` · Interanual: contra ${esc(ya[0])}`:""}">Mensual ${varHTML(mm)} · Interanual ${varHTML(ia)}</span></div>
     <svg viewBox="0 0 ${W} ${H}" class="schart" role="img" aria-label="${esc(def.titulo)}: evolución mensual de ${esc(p[0][0])} a ${esc(ult[0])}">${grid}${ejeX}<path d="${linea}" class="sl"/>${tramoParcial}${puntos}${zonas}</svg>
   </div>`;
 }
