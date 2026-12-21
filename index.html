@@ -64,6 +64,7 @@ col.c-var{width:auto}col.c-val{width:18%}col.c-dlt{width:18%}col.c-per{width:15%
 
 .colstack{display:flex;flex-direction:column;gap:10px;min-width:0}
 .colstack .panel:last-child{flex:1}
+tr.serrow td{padding:0 12px 6px!important;height:auto}tr.serrow:hover td{background:none}tr:has(+tr.serrow) td{border-bottom:none}
 .sers.in{display:flex;flex-direction:column;justify-content:space-around;gap:2px;flex:1;border-top:1px solid var(--line);padding:3px 12px 0}
 .fut .frow:not(.fhead){height:33px}
 .ser .sh .sk{flex-direction:row;align-items:baseline;gap:6px}.ser .sh2{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ser .sh2 .ss{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ser .sh2 .svars{display:inline;margin:0;flex-shrink:0;font-size:11.5px;white-space:nowrap}
@@ -235,7 +236,7 @@ function panelHTML(cat){
     <td>${deltaHTML(r)}</td>`}
     <td class="per">${esc(r.periodo||"—")}</td>
     <td class="src">${r.link?`<a href="${r.link}" target="_blank" rel="noopener" title="Abrir ${esc(r.fuente)}" aria-label="Abrir fuente: ${esc(r.fuente)}">↗</a>`:(r.calc?'<span style="color:var(--ink3)" title="Cálculo propio">ƒ</span>':'<span style="color:var(--ink3)" title="Fuente paga">$</span>')}</td>
-  </tr>`).join("")}</tbody></table>${cat==="Commodities e insumos" ? `<div class="sers in">${SERIES_DEF.map(serieHTML).join("")}</div>` : ""}</div>`;
+  </tr>${SERIES_DEF.filter(d=>d.id===r.id).map(d=>`<tr class="serrow"><td colspan="5">${serieHTML(d)}</td></tr>`).join("")}`).join("")}</tbody></table></div>`;
 }
 function futHTML(){
   const p = FUT.pos.map(([m,u,a])=>{ const px=u??a; return {m, px, op:u!=null, dv:u!=null?u-a:null, dp:u!=null?(u/a-1)*100:null}; });
@@ -297,7 +298,7 @@ function serieHTML(def){
   const parcial = s.parcial && ult[0]===s.parcial;
   const mm = (ult[1]/ant[1]-1)*100, ia = ya ? (ult[1]/ya[1]-1)*100 : null;
   // Gráfico
-  const W=420, H=96, L=40, R=10, T=6, B=16;
+  const W=420, H=116, L=40, R=10, T=6, B=16;
   const vals = p.map(x=>x[1]);
   let lo=Math.min(...vals), hi=Math.max(...vals); const pad=(hi-lo||hi*0.05)*0.12; lo-=pad; hi+=pad;
   const paso = pasoLindo((hi-lo)/2); lo=Math.floor(lo/paso)*paso; hi=Math.ceil(hi/paso)*paso;
@@ -315,9 +316,7 @@ function serieHTML(def){
   const zonas = p.map((x,i)=>{ const x0 = i ? (X(i-1)+X(i))/2 : L, x1 = i<n-1 ? (X(i)+X(i+1))/2 : W-R;
     return `<rect x="${x0.toFixed(1)}" y="${T}" width="${(x1-x0).toFixed(1)}" height="${H-T-B}" class="sz" data-ser="${def.id}:${i}"/>`; }).join("");
   return `<div class="ser">
-    <div class="sh"><div class="st"><b>${esc(def.titulo)}</b> <small>${esc(def.unidad)}</small></div>
-      <div class="sk"><span class="sm">${esc(ult[0])}${parcial?" (parcial)":""}</span><span class="sv">$ ${nf(0).format(ult[1])}</span></div></div>
-    <div class="sh2"><span class="ss">${esc(def.fuente)}</span><span class="svars" title="Mensual: contra ${esc(ant[0])}${ya?` · Interanual: contra ${esc(ya[0])}`:""}">Mensual ${varHTML(mm)} · Interanual ${varHTML(ia)}</span></div>
+    <div class="sh2"><span class="ss">Prom. mensual ${esc(ult[0])}${parcial?" (parcial)":""}: <b>$ ${nf(0).format(ult[1])}</b></span><span class="svars" title="Mensual: contra ${esc(ant[0])}${ya?` · Interanual: contra ${esc(ya[0])}`:""}">Mensual ${varHTML(mm)} · Interanual ${varHTML(ia)}</span></div>
     <svg viewBox="0 0 ${W} ${H}" class="schart" role="img" aria-label="${esc(def.titulo)}: evolución mensual de ${esc(p[0][0])} a ${esc(ult[0])}">${grid}${ejeX}<path d="${linea}" class="sl"/>${tramoParcial}${puntos}${zonas}</svg>
   </div>`;
 }
