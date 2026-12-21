@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablero de variables · Consumo masivo</title>
+<style>
+:root{
+  --plane:#f4f5f7; --surface:#ffffff; --ink:#191919; --ink2:#5f6368; --ink3:#8a8f96;
+  --line:#e7e7e7; --ring:rgba(11,11,11,.10); --brand:#0b2e40; --brand-ink:#ffffff;
+  --good:#006c10; --bad:#b42324; --neutral:#5f6368; --hover:#f0f4f7; --bar:#2a6f97; --bar-off:#a9c6d8; --bar-ink:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --plane:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#a5a5a5; --ink3:#7c7c7c;
+    --line:#303030; --ring:rgba(255,255,255,.10); --brand:#123d53; --brand-ink:#ffffff;
+    --good:#53c556; --bad:#ff7a73; --neutral:#a5a5a5; --hover:#222a30; --bar:#5b9fc7; --bar-off:#33556a; --bar-ink:#0b0b0b;
+  }
+}
+:root[data-theme=dark]{--plane:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#a5a5a5; --ink3:#7c7c7c;
+    --line:#303030; --ring:rgba(255,255,255,.10); --brand:#123d53; --brand-ink:#ffffff;
+    --good:#53c556; --bad:#ff7a73; --neutral:#a5a5a5; --hover:#222a30; --bar:#5b9fc7; --bar-off:#33556a; --bar-ink:#0b0b0b; color-scheme:dark}
+:root[data-theme=light]{--plane:#f4f5f7; --surface:#ffffff; --ink:#191919; --ink2:#5f6368; --ink3:#8a8f96;
+  --line:#e7e7e7; --ring:rgba(11,11,11,.10); --brand:#0b2e40; --brand-ink:#ffffff;
+  --good:#006c10; --bad:#b42324; --neutral:#5f6368; --hover:#f0f4f7; --bar:#2a6f97; --bar-off:#a9c6d8; --bar-ink:#ffffff; color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--plane);color:var(--ink);
+  font:13px/1.35 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+.wrap{max-width:1600px;margin:0 auto;padding:8px 18px 4px;display:flex;flex-direction:column;gap:10px;min-height:100vh}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}header>div:first-child{flex:1;min-width:0}
+h1{margin:0;font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.sub{color:var(--ink2);font-size:14px;margin-top:4px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.meta{display:flex;gap:14px;align-items:center;color:var(--ink2);font-size:12px;flex-shrink:0}
+.legend{display:flex;gap:12px}
+.legend span{white-space:nowrap}
+.g{color:var(--good);font-weight:600}.b{color:var(--bad);font-weight:600}.n{color:var(--neutral);font-weight:600}
+
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:stretch}
+.kpi{background:var(--surface);border:1px solid var(--ring);border-top:4px solid var(--brand);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kpi .lbl{font-size:15px;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .val{font-size:36px;line-height:1.1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .row{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.kpi.empty .val{color:var(--ink3)}.kpi .ex{color:var(--ink);font-size:17px;font-weight:650;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}.kpi .ex span{display:flex;flex-direction:column}.kpi .ex span:last-child{text-align:right}.kpi .ex small{font-size:12px;font-weight:400;color:var(--ink2)}
+
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1}
+.panel{background:var(--surface);border:1px solid var(--ring);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.panel h2{margin:0;font-size:12.5px;font-weight:650;background:var(--brand);color:var(--brand-ink);padding:7px 12px;display:flex;justify-content:space-between}
+.panel h2 small{font-weight:400;opacity:.75}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:11px;font-weight:600;color:var(--ink2);text-align:right;padding:5px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:12px}
+td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:default}
+tbody tr:hover,tbody tr:focus{background:var(--hover);outline:none}
+td.var{font-weight:500}
+td.var .hi{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--brand);margin-right:6px;vertical-align:middle}
+@media (prefers-color-scheme: dark){td.var .hi{background:#7fb3cf}}
+td.per{color:var(--ink2);font-size:12px}
+td.na{color:var(--ink3)}
+td.src{text-align:center;padding:5px 4px}td.src a{color:var(--ink2);text-decoration:none;font-size:13px}
+td.src a:hover{color:var(--ink);text-decoration:underline}
+col.c-var{width:auto}col.c-val{width:21%}col.c-dlt{width:17%}col.c-per{width:15%}col.c-src{width:34px}
+
+.colstack{display:flex;flex-direction:column;gap:10px;min-width:0}
+.colstack .panel:last-child{flex:1}
+.frows{padding:4px 12px 2px;font-size:12px;font-variant-numeric:tabular-nums}
+.frow{display:grid;grid-template-columns:46px minmax(0,1fr) 58px 62px;gap:8px;align-items:center;height:16px;border-radius:4px;outline:none}
+.frow>span:nth-child(n+3){text-align:right;white-space:nowrap}
+.frow.fhead{font-size:11px;font-weight:600;color:var(--ink2);height:20px;border-bottom:1px solid var(--line);margin-bottom:3px}
+.frow:not(.fhead):hover,.frow:not(.fhead):focus{background:var(--hover)}
+.fm{color:var(--ink2)}
+.ftrack{display:flex;align-items:center;height:12px}
+.fbar{display:block;height:12px;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+.fbar.off{background:var(--bar-off)}
+.fv{margin-left:6px;font-size:11px;font-weight:600;color:var(--ink)}
+.na{color:var(--ink3)}
+.fnote{font-size:11px;color:var(--ink3);padding:3px 12px 6px;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fnote a{color:var(--ink2)}.tip{position:fixed;z-index:10;max-width:340px;background:var(--surface);color:var(--ink);border:1px solid var(--ring);
+  border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 12px;font-size:12px;pointer-events:none;display:none}
+.tip b{display:block;font-size:13px;margin-bottom:4px}
+.tip .k{color:var(--ink2)}
+.btn{font:600 13px "Segoe UI",system-ui,sans-serif;background:var(--brand);color:var(--brand-ink);border:0;border-radius:8px;padding:4px 12px;cursor:pointer}
+.btn:hover{filter:brightness(1.15)}.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ring)}
+#upd{display:flex;align-items:center;gap:10px}#updmsg{font-size:12px;max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+footer{color:var(--ink3);font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Tablero de variables · Consumo masivo</h1>
+      <div class="sub"><span>Macro, consumo, costos e insumos en una pantalla · <span id="fecha"></span></span><span id="upd"><span id="updmsg"></span></span></div>
+    </div>
+    <div class="meta">
+      <div class="legend" aria-label="Lectura de las variaciones">
+        <span class="g">▲▼ favorable</span><span class="b">▲▼ desfavorable</span><span class="n">▲▼ neutral</span>
+      </div>
+      <span id="cobertura"></span>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis" aria-label="Indicadores clave"></section>
+  <section class="grid" id="grid"></section>
+
+  <footer>
+    <span>Var. contra el dato anterior: tasas en p.p., niveles en %. Pasá el mouse por una fila para ver serie, fuente y uso.</span>
+    <span>Fuentes: INDEC, BCRA, CAME, UTDT, A3, BNA, MAG, IPCVA, BCR, BCCBA, GDT, OCLA, FAECYS, FADEEAC, EPEC, IEC CABA, Scentia y otras</span>
+  </footer>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+/* =====================================================================
+   DATOS — editar acá para actualizar el tablero.
+   ultimo / anterior: número (null si no hay dato). Tasas en % (2.5 = 2,5%).
+   periodo: texto del período del último dato. tipo: "tasa" (var. en p.p.) o "nivel" (var. %).
+   sube: 1 = favorable para el supermercado, -1 = desfavorable, 0 = neutral.
+   ===================================================================== */
+let ACTUALIZADO = "21/12/2026";
+
+const DATA = [
+ // ---------- Precios e inflación
+ {cat:"Precios e inflación", id:"rem", var:"Inflación esperada dic-26 (REM)", kpi:"REM dic-26 (esperada)", serie:"Mediana de inflación mensual esperada para el mes siguiente al de la encuesta", fuente:"BCRA – REM", per:"Mensual", link:"https://www.bcra.gob.ar/relevamiento-expectativas-mercado-rem/", uso:"Supuesto de precios del PO 2027", unidad:"%", tipo:"tasa", sube:-1, alta:true, ultimo:1.9, anterior:null, periodo:"dic-26", nota:"REM publicado el 4/12/2026 (encuesta 26-30/11). Para nov-26 esperaba 1,8%; el dato real fue 1,5%"},
+ {cat:"Precios e inflación", id:"ipc", var:"IPC nacional", serie:"Nivel general, var. % mensual", fuente:"INDEC", per:"Mensual", link:"https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31", uso:"Suba de precios propia vs. mercado", unidad:"%", tipo:"tasa", sube:-1, alta:true, ultimo:1.5, anterior:2.2, periodo:"nov-26", acum:28.3, ia:31.9, nota:"INDEC, series del IPC (sh_ipc_divisiones). Acumulado calculado sobre el índice dic-25 a nov-26"},
+ {cat:"Precios e inflación", id:"ipcalim", var:"IPC Alimentos y bebidas", serie:"División Alimentos y bebidas no alcohólicas, total nacional, var. % mensual", fuente:"INDEC", per:"Mensual", link:"https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31", uso:"Inflación de la canasta que vende el supermercado", unidad:"%", tipo:"tasa", sube:-1, alta:true, ultimo:0.1, anterior:2.0, periodo:"nov-26", acum:27.1, ia:31.1, nota:"INDEC, series del IPC (sh_ipc_divisiones). Acumulado calculado sobre el índice dic-25 a nov-26"},
+ {cat:"Precios e inflación", id:"ipccba", var:"IPC Córdoba", serie:"IPC provincial nivel general, var. % mensual", fuente:"Dirección General de Estadística y Censos – Córdoba", per:"Mensual", link:"https://estadistica.cba.gov.ar/portal/apps/sites/#/estadistica/pages/indice-de-precios-al-consumidor", uso:"Inflación de la plaza del cliente", unidad:"%", tipo:"tasa", sube:-1, alta:true, ultimo:1.5, anterior:2.8, periodo:"nov-26", acum:26.9, ia:30.7, nota:"Mensual, acumulado (vs. dic-25) e interanual: Estadística y Censos Córdoba, nov-26. El dato de octubre (2,8%) es secundario (Politikon Chaco vía Infobae)"},
+ {cat:"Precios e inflación", id:"ipccaba", var:"IPC CABA", serie:"IPCBA, var. % mensual", fuente:"IEC CABA", per:"Mensual", link:"https://www.estadisticaciudad.gob.ar/eyc/indicadores-listado/", uso:"Dato que se publica antes que el INDEC; anticipa el IPC nacional", unidad:"%", tipo:"tasa", sube:-1, alta:false, ultimo:1.6, anterior:null, periodo:"nov-26", nota:"Dato secundario (Politikon Chaco vía Infobae); confirmar con IEC CABA"},
+ {cat:"Precios e inflación", id:"ipim", var:"IPIM nivel general", serie:"IPIM nivel general, var. % mensual (último dato disponible)", fuente:"INDEC – SIPM", per:"Mensual", link:"https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-32", uso:"Anticipa 1-2 meses el costo de mercadería", unidad:"%", tipo:"tasa", sube:-1, alta:true, ultimo:-0.03, anterior:1.58, periodo:"nov-26", nota:"INDEC, serie SIPM (nov-26 provisorio, publicado el 17/12/2026). Variaciones calculadas sobre el índice: oct-26 1,6%, nov-26 -0,03%"},
+ {cat:"Precios e inflación", id:"ipimalim", var:"IPIM Alimentos y bebidas", serie:"IPIM división 15 Alimentos y bebidas, var. % mensual (último dato disponible)", fuente:"INDEC – SIPM", per:"Mensual", link:"https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-32", uso:"Anticipa el costo de la mercadería de almacén, bebidas y frescos industrializados", unidad:"%", tipo:"tasa", sube:-1, alta:true, ultimo:1.38, anterior:0.49, periodo:"nov-26", nota:"INDEC, serie SIPM (nov-26 provisorio, publicado el 17/12/2026). Variaciones calculadas sobre el índice: oct-26 0,5%, nov-26 1,4%"},
+ // ---------- Actividad y consumo
+ {cat:"Actividad y consumo", id:"super", var:"Ventas supermercados", serie:"Ventas a precios constantes, var. % i.a.", fuente:"INDEC – Encuesta de supermercados", per:"Mensual", link:"https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-1-34", uso:"Benchmark directo de facturación (apertura Córdoba)", unidad:"%", tipo:"tasa", sube:1, alta:true, ultimo:-3.0, anterior:-3.7, periodo:"sep-26", nota:"INDEC, Encuesta de supermercados, cuadro 1: índice a precios constantes, serie original, var. % i.a. (sep-26 provisorio). Acumulado ene-sep 2026: -2,9% i.a."},
+ {cat:"Actividad y consumo", id:"came", var:"Ventas minoristas CAME", serie:"Ventas pymes, var. % i.a. constantes", fuente:"CAME", per:"Mensual", link:"https://www.redcame.org.ar/", uso:"Volumen del comercio pyme", unidad:"%", tipo:"tasa", sube:1, alta:true, ultimo:-1.2, anterior:null, periodo:"nov-26", nota:"Octubre figura 1,6% pero el signo es ambiguo en la fuente: no cargado"},
+ {cat:"Actividad y consumo", id:"scentia", var:"Consumo masivo (Scentia)", serie:"Volumen consumo masivo, var. % i.a., total y por canal", fuente:"Scentia (informe pago, sin sitio público verificado)", per:"Mensual", link:"", uso:"Volumen por canal y categoría", unidad:"%", tipo:"tasa", sube:1, alta:true, ultimo:null, anterior:null, periodo:""},
+ {cat:"Actividad y consumo", id:"mayor", var:"Ventas autoservicios mayoristas", serie:"Ventas constantes, var. % i.a.", fuente:"INDEC", per:"Mensual", link:"https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-1-34", uso:"Canal mayorista, competidor directo", unidad:"%", tipo:"tasa", sube:0, alta:false, ultimo:null, anterior:null, periodo:""},
+ {cat:"Actividad y consumo", id:"emae", var:"EMAE", serie:"Var. % i.a., nivel general", fuente:"INDEC", per:"Mensual", link:"https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-9-48", uso:"Ciclo económico", unidad:"%", tipo:"tasa", sube:1, alta:false, ultimo:-1.2, anterior:-1.6, periodo:"sep-26", nota:"INDEC, sh_emae_mensual_base2004 (publicado el 24/11/2026): serie original, var. % i.a. sep-26; anterior: ago-26"},
+ {cat:"Actividad y consumo", id:"icc", var:"Confianza del consumidor", serie:"Índice de Confianza del Consumidor (ICC) Di Tella, nivel nacional, var. % mensual", fuente:"UTDT – Centro de Investigación en Finanzas", per:"Mensual", link:"https://www.utdt.edu/ver_contenido.php?id_contenido=2575&id_item_menu=4982", uso:"Ánimo de consumo; anticipa ventas", unidad:"%", tipo:"tasa", sube:1, alta:false, ultimo:-1.3, anterior:0.8, periodo:"nov-26", nota:"Informe ICC nov-26: cae 1,3% vs. octubre (oct-26: +0,8%). El nivel del índice está en el PDF de cada informe"},
+ {cat:"Actividad y consumo", id:"ucii", var:"Capacidad instalada", serie:"UCII industria, %", fuente:"INDEC", per:"Mensual", link:"https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-6-22", uso:"Oferta de proveedores (secundario)", unidad:"%", tipo:"tasa", sube:1, alta:false, ultimo:null, anterior:null, periodo:""},
+ {cat:"Actividad y consumo", id:"desoc", var:"Desocupación Gran Córdoba", serie:"Tasa de desocupación (EPH)", fuente:"INDEC – EPH", per:"Trimestral", link:"https://www.indec.gob.ar/indec/web/Nivel4-Tema-4-31-58", uso:"Mercado laboral local", unidad:"%", tipo:"tasa", sube:-1, alta:false, ultimo:10.9, anterior:10.5, periodo:"3T-26", nota:"INDEC, EPH cuadros_tasas_indicadores_eph_12_26, cuadro 3.2: tasa de desocupación Gran Córdoba 3er trim. 2026 (consulta 21/12/2026); anterior: 2do trim. 2026 (cuadros_tasas_indicadores_eph_09_26)"},
+ // ---------- Salarios
+ {cat:"Salarios y costo laboral", id:"faecys", var:"Salario empleados de comercio", kpi:"Salario comercio", serie:"Básico CCT 130/75, Vendedor B", fuente:"FAECYS", per:"Según paritaria", link:"https://www.faecys.org.ar/", uso:"Principal costo operativo", unidad:"$", tipo:"nivel", sube:0, alta:true, ultimo:null, anterior:null, periodo:""},
+ {cat:"Salarios y costo laboral", id:"ripte", var:"RIPTE", serie:"Remuneración promedio trabajadores estables", fuente:"Secretaría de Trabajo", per:"Mensual", link:"https://www.argentina.gob.ar/trabajo/seguridadsocial/ripte", uso:"Poder de compra del asalariado formal", unidad:"$", tipo:"nivel", sube:1, alta:false, ultimo:2075243.68, anterior:2022244.09, periodo:"oct-26", nota:"Secretaría de Trabajo, tabla RIPTE (consulta 21/12/2026): oct-26; anterior: sep-26"},
+ {cat:"Salarios y costo laboral", id:"isal", var:"Índice de salarios", serie:"Var. % mensual, total", fuente:"INDEC", per:"Mensual", link:"https://www.indec.gob.ar/indec/web/Nivel4-Tema-4-31-61", uso:"Ingreso real de la demanda", unidad:"%", tipo:"tasa", sube:1, alta:false, ultimo:1.6, anterior:1.3, periodo:"oct-26", nota:"INDEC, variaciones_salarios_12_26 (publicado el 16/12/2026), cuadro 1, total índice de salarios; anterior: sep-26"},
+ // ---------- Financiero
+ {cat:"Financiero y cambiario", id:"tamar", var:"Tasa de referencia (TAMAR)", serie:"TAMAR bancos privados, TNA", fuente:"BCRA", per:"Diaria", link:"https://www.bcra.gob.ar/PublicacionesEstadisticas/Principales_variables.asp", uso:"Costo financiero y colocación de caja", unidad:"%", tipo:"tasa", sube:0, alta:true, ultimo:25.375, anterior:25.6875, periodo:"17/12/26", nota:"API BCRA (variable 44, TNA), 17/12/2026; anterior: 16/12/2026"},
+ {cat:"Financiero y cambiario", id:"bna", var:"Dólar BNA billete venta", serie:"Billete, venta", fuente:"Banco Nación", per:"Diaria", link:"https://www.bna.com.ar/Personas", uso:"Referencia minorista", unidad:"$", tipo:"nivel", sube:0, alta:true, ultimo:1650, anterior:1645, periodo:"18/12/26", nota:"Banco Nación, actualización 11:19 del 18/12/2026; anterior: 17/12/2026"},
+ {cat:"Financiero y cambiario", id:"a3500", var:"Dólar mayorista A3500", serie:"Com. A 3500", fuente:"BCRA", per:"Diaria", link:"https://www.bcra.gob.ar/PublicacionesEstadisticas/Principales_variables.asp", uso:"Importados y commodities", unidad:"$", tipo:"nivel", sube:0, alta:false, ultimo:1622.94, anterior:1617.68, periodo:"18/12/26", nota:"API BCRA (variable 5, tipo de cambio mayorista de referencia), 18/12/2026; anterior: 17/12/2026"},
+ {cat:"Financiero y cambiario", id:"ccl", var:"Dólar CCL", serie:"Contado con liquidación", fuente:"Ámbito", per:"Diaria", link:"https://www.ambito.com/contenidos/dolar-cl.html", uso:"Brecha cambiaria", unidad:"$", tipo:"nivel", sube:0, alta:false, ultimo:1757.07, anterior:1745, periodo:"18/12/26", nota:"Infobae / Reuters en tiempo real, 18/12/2026 (durante la rueda); anterior: 17/12/2026"},
+ {cat:"Financiero y cambiario", id:"brecha", var:"Brecha cambiaria", serie:"Dólar CCL / Dólar BNA billete venta − 1, en %", fuente:"Cálculo propio (Ámbito / Banco Nación)", per:"Diaria", link:"", uso:"Presión cambiaria; anticipa remarcaciones de importados", unidad:"%", tipo:"tasa", sube:-1, alta:false, calc:true, ultimo:null, anterior:null, periodo:"", nota:"Se calcula sola a partir de las filas Dólar CCL y Dólar BNA billete venta"},
+ // ---------- Commodities
+ {cat:"Commodities e insumos", id:"inmag", var:"Hacienda (INMAG)", serie:"Índice novillo Mercado Agroganadero, $/kg vivo", fuente:"MAG Cañuelas", per:"Diaria", link:"https://www.mercadoagroganadero.com.ar/", uso:"Anticipa costo de carnicería", unidad:"$", tipo:"nivel", sube:-1, alta:true, ultimo:null, anterior:null, periodo:""},
+ {cat:"Commodities e insumos", id:"ipcva", var:"Carne al consumidor", serie:"Precio promedio minorista vacuno, $/kg", fuente:"IPCVA", per:"Mensual", link:"https://www.ipcva.com.ar/", uso:"Precio de góndola por corte", unidad:"$", tipo:"nivel", sube:-1, alta:false, ultimo:null, anterior:null, periodo:""},
+ {cat:"Commodities e insumos", id:"trigoros", var:"Trigo Rosario", serie:"Pizarra CAC Rosario, $/t", fuente:"BCR", per:"Diaria", link:"https://www.bcr.com.ar/es/mercados/mercado-de-granos/cotizaciones/cotizaciones-locales-0", uso:"Harinas, panificados, pastas", unidad:"$", tipo:"nivel", sube:-1, alta:false, ultimo:322000, anterior:330000, periodo:"17/12/26", nota:"Pizarra CAC Rosario 17/12/2026; anterior: 16/12/2026"},
+ {cat:"Commodities e insumos", id:"maiz", var:"Maíz Rosario", serie:"Pizarra CAC Rosario, $/t", fuente:"BCR", per:"Diaria", link:"https://www.bcr.com.ar/es/mercados/mercado-de-granos/cotizaciones/cotizaciones-locales-0", uso:"Costo de pollo, cerdo y huevos", unidad:"$", tipo:"nivel", sube:-1, alta:false, ultimo:289800, anterior:290000, periodo:"17/12/26", nota:"Pizarra CAC Rosario 17/12/2026; anterior: 16/12/2026"},
+ {cat:"Commodities e insumos", id:"girasol", var:"Girasol", serie:"Pizarra, $/t", fuente:"BCR / Bolsa de Cereales de Córdoba", per:"Diaria", link:"https://www.bccba.org.ar/", uso:"Costo del aceite", unidad:"$", tipo:"nivel", sube:-1, alta:false, ultimo:647600, anterior:null, periodo:"10/12/26", nota:"Pizarra Rosario; 11 a 17/12 sin cotización (S/C)"},
+ {cat:"Commodities e insumos", id:"cbot", var:"Trigo Chicago", serie:"Futuro CBOT, US$/t", fuente:"CME Group", per:"Diaria", link:"https://www.cmegroup.com/markets/agriculture/grains/wheat.html", uso:"Referencia internacional de harinas", unidad:"US$", tipo:"nivel", sube:-1, alta:false, ultimo:205.03, anterior:202.27, periodo:"21/12/26", nota:"CME, Chicago SRW Wheat mar-27 (ZWH7): 558'0 US¢/bu a las 04:05 CT del 21/12/2026 (Globex, demorado); anterior: 550'4 (último − variación +7'4, ajuste 18/12). Conversión × 36,7437"},
+ {cat:"Commodities e insumos", id:"gdt", var:"Leche en polvo (GDT)", serie:"Leche en polvo entera, US$/t", fuente:"Global Dairy Trade (Fonterra)", per:"Quincenal", link:"https://www.globaldairytrade.info/", uso:"Referencia internacional de lácteos", unidad:"US$", tipo:"nivel", sube:-1, alta:false, ultimo:3743, anterior:3871, periodo:"15/12/26", nota:"Evento GDT 418 (vía OCLA); anterior derivado de la var. -3,3%"},
+ {cat:"Commodities e insumos", id:"brent", var:"Petróleo Brent", serie:"Spot, US$/barril", fuente:"EIA", per:"Diaria", link:"https://www.eia.gov/petroleum/data.php#prices", uso:"Combustibles y plásticos", unidad:"US$", tipo:"nivel", sube:-1, alta:false, ultimo:83.33, anterior:84.28, periodo:"15/12/26", nota:"EIA, Europe Brent spot FOB diario (publicado el 16/12/2026): 15/12/2026; anterior: 14/12/2026"},
+ // ---------- Costos operativos
+ {cat:"Costos operativos", id:"gasoil", var:"Gasoil (surtidor Córdoba)", serie:"Precio grado 2, $/litro", fuente:"Secretaría de Energía", per:"Diaria", link:"https://datos.gob.ar/dataset/energia-precios-surtidor---resolucion-3142016", uso:"Logística y reparto", unidad:"$", tipo:"nivel", sube:-1, alta:false, ultimo:null, anterior:null, periodo:""},
+ {cat:"Costos operativos", id:"fadeeac", var:"Costos de transporte", serie:"Índice FADEEAC, var. % mensual", fuente:"FADEEAC", per:"Mensual", link:"https://www.fadeeac.org.ar/indice-de-costos/", uso:"Fletes de proveedores", unidad:"%", tipo:"tasa", sube:-1, alta:false, ultimo:null, anterior:null, periodo:""},
+ {cat:"Costos operativos", id:"epec", var:"Tarifa eléctrica EPEC", serie:"Cargo variable tarifa comercial, $/kWh", fuente:"EPEC / ERSeP", per:"Según resolución", link:"https://www.epec.com.ar/", uso:"Refrigeración: 2.º costo operativo", unidad:"$", tipo:"nivel", sube:-1, alta:true, ultimo:null, anterior:null, periodo:""},
+];
+
+/* Dólar futuro A3: [posición, último operado (null si no operó), ajuste del día anterior] */
+const FUT = {
+  fuente:"A3 Mercados", link:"https://www.a3mercados.com.ar/", captura:"21/12/2026 08:00, antes de la rueda (cierre del 18/12)",
+  pos:[
+    ["dic-26",1629.5,1630.0],["ene-27",1665.5,1665.5],["feb-27",1696.5,1696.5],["mar-27",1733.5,1733.0],
+    ["abr-27",1770.0,1770.0],["may-27",1806.0,1805.5],["jun-27",1844.0,1841.0],["jul-27",1872.0,1876.0],
+    ["ago-27",1915.0,1916.0],["sep-27",1985.0,1984.0],["oct-27",2062.0,2065.0],["nov-27",2155.0,2155.0]
+  ]
+};
+
+const KPIS = ["ipc","ipccba","rem","super","faecys","bna"];
+/* Disposición: cada elemento es una columna-celda; un array apila paneles. "FUT" = apartado de futuros */
+const LAYOUT = ["Precios e inflación","Actividad y consumo",["Salarios y costo laboral","Costos operativos"],"Financiero y cambiario","Commodities e insumos","FUT"];
+
+// Brecha cambiaria = CCL / BNA billete venta − 1
+function calcBrecha(){
+  const c=DATA.find(r=>r.id==="ccl"), b=DATA.find(r=>r.id==="bna"), g=DATA.find(r=>r.id==="brecha");
+  if (c&&b&&g){
+    g.ultimo = (c.ultimo&&b.ultimo) ? (c.ultimo/b.ultimo-1)*100 : null; if (g.ultimo!=null) g.periodo=c.periodo;
+    g.anterior = (c.anterior&&b.anterior) ? (c.anterior/b.anterior-1)*100 : null;
+  }
+}
+
+/* ===================================================================== */
+const nf = (d) => new Intl.NumberFormat("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+function fmtVal(r, v){
+  if (v==null) return "—";
+  if (r.unidad==="%") return nf(v!==0&&Math.abs(v)<0.05?2:1).format(v)+"%";
+  if (r.unidad==="índice") return nf(1).format(v);
+  const d = Math.abs(v) < 100 ? 2 : 0;
+  return (r.unidad==="US$"?"US$ ":"$ ") + nf(d).format(v);
+}
+function delta(r){
+  if (r.ultimo==null || r.anterior==null) return null;
+  if (r.tipo==="tasa") return {v:r.ultimo-r.anterior, txt:nf(1).format(Math.abs(r.ultimo-r.anterior))+" p.p."};
+  if (!r.anterior) return null;
+  const p=(r.ultimo/r.anterior-1)*100; return {v:p, txt:nf(1).format(Math.abs(p))+"%"};
+}
+function deltaHTML(r){
+  const d=delta(r); if(!d) return '<span class="n" style="font-weight:400;color:var(--ink3)">—</span>';
+  const arrow = d.v>0?"▲":d.v<0?"▼":"=";
+  const s = d.v===0||r.sube===0 ? "n" : (d.v*r.sube>0 ? "g":"b");
+  const lect = s==="g"?"favorable":s==="b"?"desfavorable":"neutral";
+  return `<span class="${s}" title="${lect}" aria-label="${d.v>0?"sube":"baja"} ${d.txt}, ${lect}">${arrow} ${d.txt}</span>`;
+}
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// Paneles
+function panelHTML(cat){
+  const rows = DATA.filter(r=>r.cat===cat);
+  return `<div class="panel"><h2>${cat}<small>${rows.length} variables</small></h2>
+  <table><colgroup><col class="c-var"><col class="c-val"><col class="c-dlt"><col class="c-per"><col class="c-src"></colgroup>
+  <thead><tr><th>Variable</th><th>Último</th><th>Var.</th><th>Período</th><th></th></tr></thead>
+  <tbody>${rows.map(r=>`<tr data-id="${r.id}" tabindex="0">
+    <td class="var">${esc(r.var)}</td>
+    <td class="${r.ultimo==null?"na":""}">${fmtVal(r,r.ultimo)}</td>
+    <td>${deltaHTML(r)}</td>
+    <td class="per">${esc(r.periodo||"—")}</td>
+    <td class="src">${r.link?`<a href="${r.link}" target="_blank" rel="noopener" title="Abrir ${esc(r.fuente)}" aria-label="Abrir fuente: ${esc(r.fuente)}">↗</a>`:(r.calc?'<span style="color:var(--ink3)" title="Cálculo propio">ƒ</span>':'<span style="color:var(--ink3)" title="Fuente paga">$</span>')}</td>
+  </tr>`).join("")}</tbody></table></div>`;
+}
+function futHTML(){
+  const p = FUT.pos.map(([m,u,a])=>{ const px=u??a; return {m, px, op:u!=null, dv:u!=null?u-a:null, dp:u!=null?(u/a-1)*100:null}; });
+  const max = Math.max(...p.map(x=>x.px));
+  const sg = v => v>0?"▲ ":v<0?"▼ ":"= ";
+  return `<div class="panel fut"><h2>Dólar futuro A3 · curva a 12 meses<small>${esc(FUT.captura)}</small></h2>
+   <div class="frows" role="table" aria-label="Dólar futuro por posición">
+    <div class="frow fhead" role="row"><span>Posición</span><span>Precio ($)</span><span>Var. $</span><span>Var. %</span></div>
+    ${p.map((x,i)=>`<div class="frow" role="row" data-fut="${i}" tabindex="0">
+      <span class="fm">${x.m}</span>
+      <span class="ftrack"><span class="fbar${x.op?"":" off"}" style="width:${(x.px/max*80).toFixed(1)}%"></span><span class="fv">${nf(0).format(x.px)}</span></span>
+      <span class="${x.dv==null?"na":"n"}">${x.dv==null?"s/op.":sg(x.dv)+nf(1).format(Math.abs(x.dv))}</span>
+      <span class="${x.dp==null?"na":"n"}">${x.dp==null?"—":sg(x.dp)+nf(2).format(Math.abs(x.dp))+"%"}</span>
+    </div>`).join("")}
+   </div>
+   <div class="fnote" title="Precio: último operado; si la posición no operó hoy, ajuste anterior (barra clara). Variación contra el ajuste del día anterior.">Var. vs. ajuste anterior · barra clara: sin operar · <a href="${FUT.link}" target="_blank" rel="noopener">${esc(FUT.fuente)} ↗</a></div>
+  </div>`;
+}
+const tip=document.getElementById("tip");
+let byId={};
+function placeTip(x,y){
+  tip.style.display="block";
+  const w=tip.offsetWidth,h=tip.offsetHeight;
+  tip.style.left=Math.min(x+14, innerWidth-w-8)+"px";
+  tip.style.top=(y+h+20>innerHeight ? y-h-12 : y+14)+"px";
+}
+function showTip(el, x, y){
+  const r=byId[el.dataset.id]; if(!r) return;
+  tip.innerHTML = `<b>${esc(r.var)}</b>
+   <div><span class="k">Serie:</span> ${esc(r.serie)}</div>
+   <div><span class="k">Fuente:</span> ${esc(r.fuente)} · ${esc(r.per)}</div>
+   <div><span class="k">Último:</span> ${fmtVal(r,r.ultimo)} ${r.periodo?"("+esc(r.periodo)+")":""} · <span class="k">Anterior:</span> ${fmtVal(r,r.anterior)}</div>
+   ${("acum" in r)?`<div><span class="k">Acumulado año:</span> ${fmtVal(r,r.acum)} · <span class="k">Interanual:</span> ${fmtVal(r,r.ia)}</div>`:""}<div><span class="k">Para qué sirve:</span> ${esc(r.uso)}</div>${r.nota?`<div style="margin-top:4px;color:var(--ink2)"><i>${esc(r.nota)}</i></div>`:""}`;
+  placeTip(x,y);
+}
+function showFutTip(x, cx, cy){
+  tip.innerHTML=`<b>DLR ${esc(x.m)}</b>
+   <div><span class="k">Último:</span> ${x.u==null?"sin operaciones hoy":"$ "+nf(2).format(x.u)}</div>
+   <div><span class="k">Ajuste anterior:</span> $ ${nf(2).format(x.a)}</div>
+   ${x.u!=null?`<div><span class="k">Var. del día:</span> ${nf(2).format(x.u-x.a)} $ · ${nf(2).format((x.u/x.a-1)*100)}%</div>`:""}`;
+  placeTip(cx,cy);
+}
+function bindTips(){
+  const hide=()=>tip.style.display="none";
+  document.querySelectorAll("[data-id]").forEach(el=>{
+    el.addEventListener("mousemove",e=>showTip(el,e.clientX,e.clientY));
+    el.addEventListener("mouseleave",hide);
+    el.addEventListener("focus",()=>{const b=el.getBoundingClientRect();showTip(el,b.left,b.bottom-10)});
+    el.addEventListener("blur",hide);
+  });
+  const futP = FUT.pos.map(([m,u,a])=>({m,u,a}));
+  document.querySelectorAll("[data-fut]").forEach(el=>{
+    const x=futP[+el.dataset.fut];
+    el.addEventListener("mousemove",e=>showFutTip(x,e.clientX,e.clientY));
+    el.addEventListener("mouseleave",hide);
+    el.addEventListener("focus",()=>{const b=el.getBoundingClientRect();showFutTip(x,b.left,b.bottom-10)});
+    el.addEventListener("blur",hide);
+  });
+}
+
+function render(){
+  calcBrecha();
+  const rem=DATA.find(r=>r.id==="rem");
+  if (rem && rem.periodo){ rem.var=`Inflación esperada ${rem.periodo} (REM)`; rem.kpi=`REM ${rem.periodo} (esperada)`; }
+  byId = Object.fromEntries(DATA.map(r=>[r.id,r]));
+  document.getElementById("fecha").textContent = "Actualizado " + ACTUALIZADO;
+  const con = DATA.filter(r=>r.ultimo!=null).length;
+  document.getElementById("cobertura").textContent = `${con} de ${DATA.length} variables con dato`;
+  document.getElementById("kpis").innerHTML = KPIS.map(id=>{
+    const r=byId[id];
+    return `<div class="kpi${r.ultimo==null?" empty":""}" data-id="${id}" tabindex="0">
+      <div class="lbl" title="${esc(r.var)}">${esc(r.kpi||r.var)}</div>
+      <div class="val">${fmtVal(r,r.ultimo)}</div>
+      <div class="row"><span>${deltaHTML(r)}</span><span>${esc(r.periodo||"sin dato")}</span></div>${("acum" in r)?`<div class="row ex"><span><small>Acum. año</small>${fmtVal(r,r.acum)}</span><span><small>Interanual</small>${fmtVal(r,r.ia)}</span></div>`:""}
+    </div>`;
+  }).join("");
+  document.getElementById("grid").innerHTML = LAYOUT.map(c=>
+    c==="FUT" ? futHTML() : Array.isArray(c) ? `<div class="colstack">${c.map(panelHTML).join("")}</div>` : panelHTML(c)
+  ).join("");
+  tip.style.display="none";
+  bindTips();
+}
+render();
+</script>
+
+<script>
+/* Versión web: lee datos.json (lo actualiza GitHub Actions) y vuelve a leerlo cada 10 minutos */
+(function(){
+  const msg = document.getElementById("updmsg");
+  function aplicar(j){
+    for (const [id, v] of Object.entries(j.items || {})){
+      const r = DATA.find(x => x.id === id);
+      if (!r || !v || typeof v.ultimo !== "number") continue;
+      const per = String(v.periodo ?? "");
+      let ant = (typeof v.anterior === "number") ? v.anterior : null;
+      if (ant == null) ant = (r.periodo && r.periodo !== per) ? r.ultimo : r.anterior;
+      r.ultimo = v.ultimo; r.anterior = ant ?? null; r.periodo = per;
+      if (v.nota) r.nota = String(v.nota);
+      if (typeof v.acum === "number") r.acum = v.acum;
+      if (typeof v.ia === "number") r.ia = v.ia;
+    }
+    if (j.fut && Array.isArray(j.fut.pos) && j.fut.pos.length){
+      FUT.pos = j.fut.pos.map(p => [String(p[0]), p[1] == null ? null : Number(p[1]), Number(p[2])]);
+      FUT.captura = String(j.fut.captura || "");
+    }
+    if (j.actualizado) ACTUALIZADO = String(j.actualizado);
+    render();
+    const e = (j.errores || []).map(String);
+    msg.textContent = e.length ? `${e.length} fuente(s) sin actualizar en la última corrida` : "";
+    msg.title = e.join("\n");
+  }
+  async function cargar(){
+    try {
+      const r = await fetch("datos.json?t=" + Date.now(), {cache: "no-store"});
+      if (r.ok) aplicar(await r.json());
+    } catch (e) { /* sin conexión: queda lo último cargado */ }
+  }
+  cargar();
+  setInterval(cargar, 10 * 60 * 1000);
+})();
+</script>
+
