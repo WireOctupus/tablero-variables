@@ -159,6 +159,8 @@ const FUT = {
 };
 
 const KPIS = ["ipc","ipcalim","rem","super","bna","brecha"];
+/* Variables que se muestran solo en el encabezado (no se repiten en los paneles) */
+const SOLO_ENCABEZADO = ["rem","ipc","ipcalim"];
 /* Disposición: cada elemento es una columna-celda; un array apila paneles. "FUT" = apartado de futuros */
 const LAYOUT = [["Precios e inflación","Actividad y consumo"],["Financiero y cambiario","Commodities e insumos"],"FUT"];
 
@@ -197,7 +199,7 @@ const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 
 // Paneles
 function panelHTML(cat){
-  const rows = DATA.filter(r=>r.cat===cat);
+  const rows = DATA.filter(r=>r.cat===cat && !SOLO_ENCABEZADO.includes(r.id));
   return `<div class="panel"><h2>${cat}<small>${rows.length} variables</small></h2>
   <table><colgroup><col class="c-var"><col class="c-val"><col class="c-dlt"><col class="c-per"><col class="c-src"></colgroup>
   <thead><tr><th>Variable</th><th>Último</th><th>Var.</th><th>Período</th><th></th></tr></thead>
