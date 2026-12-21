@@ -84,6 +84,24 @@ col.c-var{width:auto}col.c-val{width:18%}col.c-dlt{width:18%}col.c-per{width:15%
 .btn:hover{filter:brightness(1.15)}.btn:disabled{opacity:.6;cursor:wait}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ring)}
 #upd{display:flex;align-items:center;gap:10px}#updmsg{font-size:12px;max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.serp .sers{display:flex;flex-direction:column;justify-content:space-around;gap:4px;padding:6px 12px 0;flex:1}
+.ser .sh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ser .sh b{font-size:13px;font-weight:600}.ser .sh small{color:var(--ink3);font-size:11px}
+.ser .ss{font-size:10.5px;color:var(--ink3)}
+.ser .sk{text-align:right;display:flex;flex-direction:column;flex-shrink:0}
+.ser .sv{font-size:18px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.ser .sm{font-size:11px;color:var(--ink2)}
+.ser .svars{display:flex;gap:16px;font-size:12px;color:var(--ink2);margin:3px 0 1px;font-variant-numeric:tabular-nums}
+.ser .svars small{color:var(--ink3)}
+.schart{width:100%;height:auto;display:block}
+.schart .sg{stroke:var(--line);stroke-width:1}
+.schart .sy{font-size:10px;fill:var(--ink3);text-anchor:end}
+.schart .sx{font-size:10px;fill:var(--ink3)}
+.schart .sl{fill:none;stroke:var(--bar);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.schart .sl.dash{stroke-dasharray:4 3}
+.schart .sp{fill:var(--bar);stroke:var(--surface);stroke-width:1.5}
+.schart .sp.hueco{fill:var(--surface);stroke:var(--bar);stroke-width:2}
+.schart .sz{fill:transparent}.schart .sz:hover{fill:var(--ink);opacity:.05}
 footer{color:var(--ink3);font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 @media (max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -158,11 +176,14 @@ const FUT = {
   ]
 };
 
+/* Series mensuales para los gráficos: {id: {pos: [[mes, valor, (días)], ...], parcial: mes en curso o null, nota}} */
+const SERIES = {"inmag":{"pos":[["dic-25",4046.7,12],["ene-26",4135.0,12],["feb-26",4458.3,11],["mar-26",4457.4,12],["abr-26",4261.9,10],["may-26",4234.3,12],["jun-26",4181.8,14],["jul-26",4335.6,14],["ago-26",4300.8,12],["sep-26",4175.6,13],["oct-26",4127.9,11],["nov-26",4110.2,12],["dic-26",3936.6,10]],"parcial":"dic-26","nota":"Promedio mensual del INMAG diario (días con índice calculado)"},"ipcva":{"pos":[["nov-25",13430],["dic-25",14821],["ene-26",15359],["feb-26",16502],["mar-26",17722],["abr-26",17671],["may-26",17545],["jun-26",17485],["jul-26",17380],["ago-26",17467],["sep-26",17610],["oct-26",17605],["nov-26",17500]],"parcial":null,"nota":"Promedio simple de asado, picada común, paleta, cuadril y nalga (GBA)"}};
+
 const KPIS = ["ipc","ipcalim","rem","super","bna","brecha"];
 /* Variables que se muestran solo en el encabezado (no se repiten en los paneles) */
 const SOLO_ENCABEZADO = ["rem","ipc","ipcalim"];
 /* Disposición: cada elemento es una columna-celda; un array apila paneles. "FUT" = apartado de futuros */
-const LAYOUT = [["Precios e inflación","Financiero y cambiario"],["Actividad y consumo","Commodities e insumos"],"FUT"];
+const LAYOUT = [["Precios e inflación","Financiero y cambiario"],["Actividad y consumo","Commodities e insumos"],["FUT","SERIES"]];
 
 // Brecha cambiaria = CCL / BNA billete venta − 1
 function calcBrecha(){
@@ -252,7 +273,76 @@ function showFutTip(x, cx, cy){
    ${x.u!=null?`<div><span class="k">Var. del día:</span> ${nf(2).format(x.u-x.a)} $ · ${nf(2).format((x.u/x.a-1)*100)}%</div>`:""}`;
   placeTip(cx,cy);
 }
+/* ---------- Series de 12 meses: hacienda y carne ---------- */
+const SERIES_DEF = [
+  {id:"inmag", titulo:"Hacienda (INMAG)", unidad:"$/kg vivo", fuente:"Mercado Agroganadero · promedio mensual del índice diario"},
+  {id:"ipcva", titulo:"Carne vacuna al consumidor", unidad:"$/kg", fuente:"INDEC · precios promedio GBA, 5 cortes"}
+];
+function pasoLindo(r){ const e=Math.pow(10,Math.floor(Math.log10(r))); const f=r/e; return (f<=1?1:f<=2?2:f<=5?5:10)*e; }
+function varHTML(v, txt){
+  if (v==null || !isFinite(v)) return '<span class="na">—</span>';
+  const s = v===0 ? "n" : (v>0 ? "b" : "g");   // costo: subir es desfavorable
+  return `<span class="${s}">${v>0?"▲":v<0?"▼":"="} ${nf(1).format(Math.abs(v))}%</span>`;
+}
+function serieHTML(def){
+  const s = SERIES[def.id];
+  if (!s || !Array.isArray(s.pos) || s.pos.length < 2)
+    return `<div class="ser"><div class="sh"><b>${esc(def.titulo)}</b></div><div class="na" style="padding:8px 0">Sin historia todavía</div></div>`;
+  const p = s.pos.slice(-13), n = p.length, ult = p[n-1], ant = p[n-2], ya = n>=13 ? p[0] : null;
+  const parcial = s.parcial && ult[0]===s.parcial;
+  const mm = (ult[1]/ant[1]-1)*100, ia = ya ? (ult[1]/ya[1]-1)*100 : null;
+  // Gráfico
+  const W=420, H=74, L=40, R=10, T=6, B=16;
+  const vals = p.map(x=>x[1]);
+  let lo=Math.min(...vals), hi=Math.max(...vals); const pad=(hi-lo||hi*0.05)*0.12; lo-=pad; hi+=pad;
+  const paso = pasoLindo((hi-lo)/2); lo=Math.floor(lo/paso)*paso; hi=Math.ceil(hi/paso)*paso;
+  const X = i => L + i*(W-L-R)/(n-1), Y = v => T + (hi-v)*(H-T-B)/(hi-lo);
+  let grid="";
+  for (let v=lo; v<=hi+1e-9; v+=paso){
+    grid += `<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="sg"/><text x="${L-5}" y="${(Y(v)+3).toFixed(1)}" class="sy">${nf(0).format(v)}</text>`;
+  }
+  let ejeX="";
+  p.forEach((x,i)=>{ if (i%3===0 || i===n-1) ejeX += `<text x="${X(i).toFixed(1)}" y="${H-4}" class="sx" text-anchor="${i===0?"start":i===n-1?"end":"middle"}">${esc(x[0])}</text>`; });
+  const hasta = parcial ? n-1 : n;
+  const linea = p.slice(0,hasta).map((x,i)=>`${i?"L":"M"}${X(i).toFixed(1)},${Y(x[1]).toFixed(1)}`).join("");
+  const tramoParcial = parcial ? `<path d="M${X(n-2).toFixed(1)},${Y(ant[1]).toFixed(1)}L${X(n-1).toFixed(1)},${Y(ult[1]).toFixed(1)}" class="sl dash"/>` : "";
+  const puntos = p.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x[1]).toFixed(1)}" r="${i===n-1?4:2.5}" class="${i===n-1&&parcial?"sp hueco":"sp"}"/>`).join("");
+  const zonas = p.map((x,i)=>{ const x0 = i ? (X(i-1)+X(i))/2 : L, x1 = i<n-1 ? (X(i)+X(i+1))/2 : W-R;
+    return `<rect x="${x0.toFixed(1)}" y="${T}" width="${(x1-x0).toFixed(1)}" height="${H-T-B}" class="sz" data-ser="${def.id}:${i}"/>`; }).join("");
+  return `<div class="ser">
+    <div class="sh"><div><b>${esc(def.titulo)}</b> <small>${esc(def.unidad)}</small><div class="ss">${esc(def.fuente)}</div></div>
+      <div class="sk"><span class="sv">$ ${nf(0).format(ult[1])}</span><span class="sm">${esc(ult[0])}${parcial?" (parcial)":""}</span></div></div>
+    <div class="svars"><span>Var. mensual ${varHTML(mm)}</span><span>Var. interanual ${varHTML(ia)}${ya?` <small>vs. ${esc(ya[0])}</small>`:""}</span></div>
+    <svg viewBox="0 0 ${W} ${H}" class="schart" role="img" aria-label="${esc(def.titulo)}: evolución mensual de ${esc(p[0][0])} a ${esc(ult[0])}">${grid}${ejeX}<path d="${linea}" class="sl"/>${tramoParcial}${puntos}${zonas}</svg>
+  </div>`;
+}
+function seriesHTML(){
+  const hayParcial = SERIES_DEF.some(d=>SERIES[d.id] && SERIES[d.id].parcial);
+  return `<div class="panel serp"><h2>Hacienda y carne · últimos 12 meses<small title="Var. mensual: contra el mes anterior. Interanual: contra el mismo mes del año pasado.${hayParcial?" Tramo punteado: mes en curso (parcial).":""}">promedios mensuales</small></h2>
+    <div class="sers">${SERIES_DEF.map(serieHTML).join("")}</div>
+    </div>`;
+}
+const cellHTML = c => c==="FUT" ? futHTML() : c==="SERIES" ? seriesHTML()
+  : Array.isArray(c) ? `<div class="colstack">${c.map(cellHTML).join("")}</div>` : panelHTML(c);
+function showSerTip(el, cx, cy){
+  const [id,i] = el.dataset.ser.split(":"); const s=SERIES[id]; const def=SERIES_DEF.find(d=>d.id===id);
+  if (!s || !def) return;
+  const p=s.pos.slice(-13), x=p[+i], prev=p[+i-1];
+  tip.innerHTML = `<b>${esc(def.titulo)} · ${esc(x[0])}${s.parcial===x[0]?" (parcial)":""}</b>
+    <div><span class="k">Valor:</span> $ ${nf(0).format(x[1])} ${esc(def.unidad.replace("$",""))}</div>
+    ${prev?`<div><span class="k">Var. vs. ${esc(prev[0])}:</span> ${nf(1).format((x[1]/prev[1]-1)*100)}%</div>`:""}
+    ${x[2]?`<div><span class="k">Días con índice:</span> ${x[2]}</div>`:""}
+    <div style="margin-top:4px;color:var(--ink2)"><i>${esc(s.nota||def.fuente)}</i></div>`;
+  placeTip(cx, cy);
+}
+function bindSerTips(){
+  document.querySelectorAll("[data-ser]").forEach(el=>{
+    el.addEventListener("mousemove", e=>showSerTip(el, e.clientX, e.clientY));
+    el.addEventListener("mouseleave", ()=>tip.style.display="none");
+  });
+}
 function bindTips(){
+  bindSerTips();
   const hide=()=>tip.style.display="none";
   document.querySelectorAll("[data-id]").forEach(el=>{
     el.addEventListener("mousemove",e=>showTip(el,e.clientX,e.clientY));
@@ -287,7 +377,7 @@ function render(){
     </div>`;
   }).join("");
   document.getElementById("grid").innerHTML = LAYOUT.map(c=>
-    c==="FUT" ? futHTML() : Array.isArray(c) ? `<div class="colstack">${c.map(panelHTML).join("")}</div>` : panelHTML(c)
+    cellHTML(c)
   ).join("");
   tip.style.display="none";
   bindTips();
@@ -311,6 +401,7 @@ render();
       if (typeof v.acum === "number") r.acum = v.acum;
       if (typeof v.ia === "number") r.ia = v.ia;
     }
+    if (j.series && typeof j.series === "object") Object.assign(SERIES, j.series);
     if (j.fut && Array.isArray(j.fut.pos) && j.fut.pos.length){
       FUT.pos = j.fut.pos.map(p => [String(p[0]), p[1] == null ? null : Number(p[1]), Number(p[2])]);
       FUT.captura = String(j.fut.captura || "");
