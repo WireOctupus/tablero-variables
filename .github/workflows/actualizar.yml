@@ -3,9 +3,10 @@ name: Actualizar datos del tablero
 on:
   schedule:
     # Horario UTC (Argentina = UTC-3)
-    - cron: "*/30 13-20 * * 1-5"   # cada 30 min, de 10:00 a 17:30 hs, lunes a viernes
-    - cron: "0 21 * * 1-5"          # 18:00 hs
-    - cron: "30 23 * * 1-5"         # 20:30 hs: corrida completa (INDEC, REM, Di Tella)
+    # Minutos fuera de :00 y :30, que GitHub suele postergar o saltear por carga
+    - cron: "7,37 13-20 * * 1-5"    # cada 30 min, de 10:07 a 17:37 hs, lunes a viernes
+    - cron: "7 21 * * 1-5"          # 18:07 hs
+    - cron: "37 23 * * 1-5"         # 20:37 hs: corrida completa (INDEC, REM, Di Tella)
   workflow_dispatch:
     inputs:
       completo:
@@ -36,7 +37,7 @@ jobs:
 
       - name: Correr el actualizador
         env:
-          COMPLETO: ${{ github.event.schedule == '30 23 * * 1-5' || (github.event_name == 'workflow_dispatch' && inputs.completo) }}
+          COMPLETO: ${{ github.event.schedule == '37 23 * * 1-5' || (github.event_name == 'workflow_dispatch' && inputs.completo) }}
         run: |
           if [ "$COMPLETO" = "true" ]; then python actualizar.py --completo; else python actualizar.py; fi
 
