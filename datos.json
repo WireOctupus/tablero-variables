@@ -1,5 +1,5 @@
 {
- "actualizado": "21/12/2026 10:46",
+ "actualizado": "21/12/2026 10:56",
  "items": {
   "maiz": {
    "ultimo": 290700.0,
@@ -52,7 +52,7 @@
   "ccl": {
    "ultimo": 1753.42,
    "periodo": "21/12/26",
-   "nota": "Infobae / Reuters, 21/12/2026 10:46",
+   "nota": "Infobae / Reuters, 21/12/2026 10:56",
    "anterior": 1757.07
   },
   "ipcalim": {
@@ -88,10 +88,22 @@
    "periodo": "18/12/26",
    "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 18/12/26 (sin cotización: precio estimado por la Cámara)",
    "anterior": null
+  },
+  "inmag": {
+   "ultimo": 3846.78,
+   "periodo": "18/12/26",
+   "nota": "Mercado Agroganadero (Cañuelas), INMAG del 18/12/2026. Anterior: 16/12/2026",
+   "anterior": 3755.341
+  },
+  "ipcva": {
+   "ultimo": 17500.0,
+   "periodo": "nov-26",
+   "nota": "INDEC, precios promedio GBA (nov-26). Promedio simple de 5 cortes: asado $ 16.934, carne picada común $ 10.633, paleta $ 17.004, cuadril $ 21.214, nalga $ 21.716",
+   "anterior": 17605
   }
  },
  "fut": {
-  "captura": "21/12/2026 10:46",
+  "captura": "21/12/2026 10:56",
   "pos": [
    [
     "dic-26",
@@ -110,7 +122,7 @@
    ],
    [
     "mar-27",
-    null,
+    1735.0,
     1733.0
    ],
    [
@@ -163,11 +175,13 @@
   "trigoros",
   "maiz",
   "girasol",
+  "inmag",
   "fut",
   "ipc",
   "ipcalim",
   "ipim",
   "ipimalim",
+  "ipcva",
   "super",
   "rem",
   "icc"
