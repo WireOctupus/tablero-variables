@@ -212,6 +212,26 @@ def _granos():
         set_dato(id_, num(cells[idx]), fx, f"Pizarra Cámara Arbitral Rosario (BCR), {fx}", anterior=ant)
 
 
+@fuente("Hacienda INMAG (Mercado Agroganadero)")
+def _inmag():
+    ini = (AHORA - timedelta(days=21)).strftime("%d/%m/%Y")
+    fin = AHORA.strftime("%d/%m/%Y")
+    r = requests.post("https://www.mercadoagroganadero.com.ar/dll/hacienda2.dll/haciinfo000011",
+                      data={"ID": "", "CP": "", "FLASH": "", "USUARIO": "SIN IDENTIFICAR", "OPCIONMENU": "",
+                            "OPCIONSUBMENU": "", "txtFechaIni": ini, "txtFechaFin": fin},
+                      headers=UA, timeout=45)
+    r.raise_for_status()
+    filas = re.findall(r"<TD[^>]*>\w{2}&nbsp;(\d{2}/\d{2}/\d{4})</TD>\s*<TD[^>]*>[^<]*</TD>\s*<TD[^>]*>[^<]*</TD>"
+                       r"\s*<TD[^>]*>\s*([\d.]+,\d+)\s*</TD>", r.text, re.I)
+    if not filas:
+        raise ValueError("no hay días cerrados con índice en las últimas 3 semanas")
+    (f1, v1) = filas[-1]
+    ant = num(filas[-2][1]) if len(filas) > 1 else None
+    fx = f"{f1[:6]}{f1[-2:]}"
+    set_dato("inmag", num(v1), fx, f"Mercado Agroganadero (Cañuelas), INMAG del {f1}. Anterior: {filas[-2][0] if len(filas) > 1 else 's/d'}",
+             anterior=ant)
+
+
 @fuente("Dólar futuro A3")
 def _a3():
     global fut
@@ -331,6 +351,31 @@ if COMPLETO:
             set_dato(id_, round((v2 / v1 - 1) * 100, 2), per,
                      f"INDEC, serie SIPM ({per}, variación calculada sobre el índice)",
                      anterior=round((v1 / v0 - 1) * 100, 2))
+
+    @fuente("Carne al consumidor (INDEC)")
+    def _carne():
+        wb = xls("https://www.indec.gob.ar/ftp/cuadros/economia/sh_ipc_precios_promedio.xls")
+        ws = wb.sheet_by_name("GBA")
+        cortes = ["Asado", "Carne picada común", "Paleta", "Cuadril", "Nalga"]
+        filas_c = [fila(ws, n) for n in cortes]
+        if min(filas_c) < 0:
+            raise ValueError("faltan cortes: " + ", ".join(n for n, r in zip(cortes, filas_c) if r < 0))
+        c = min(ult_col(ws, r) for r in filas_c)
+        prom = lambda k: sum(ws.cell_value(r, k) for r in filas_c) / len(filas_c)  # noqa: E731
+        mes = MESES_LARGOS.index(str(ws.cell_value(3, c)).strip().lower())
+        anio = None
+        for k in range(c, 0, -1):
+            m = re.search(r"(\d{4})", str(ws.cell_value(2, k)))
+            if m:
+                anio = int(m[1])
+                break
+        if anio is None:
+            raise ValueError("no se encontró el año")
+        per = fmt_mes(datetime(anio, mes + 1, 1))
+        detalle = ", ".join(f"{n.lower()} $ {ws.cell_value(r, c):,.0f}".replace(",", ".") for n, r in zip(cortes, filas_c))
+        set_dato("ipcva", round(prom(c)), per,
+                 f"INDEC, precios promedio GBA ({per}). Promedio simple de 5 cortes: {detalle}",
+                 anterior=round(prom(c - 1)))
 
     @fuente("Ventas supermercados (INDEC)")
     def _super():
