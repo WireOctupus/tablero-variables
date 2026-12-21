@@ -159,8 +159,40 @@ def _a3500():
              anterior=float(o[1]["valor"]) if len(o) > 1 else None)
 
 
-@fuente("Granos Rosario (BCR)")
+def granos_cac():
+    """Pizarra oficial de la Cámara Arbitral de Cereales de Rosario. Devuelve los ids cargados."""
+    c = html("https://www.cac.bcr.com.ar/es/precios-de-pizarra")
+    f = re.search(r"Precios Pizarra del d[ií]a (\d{2})/(\d{2})/(\d{4})", c)
+    if not f:
+        raise ValueError("no se encontró la fecha de la pizarra")
+    fx = f"{f[1]}/{f[2]}/{f[3][2:]}"
+    cargados = []
+    for id_, clase in (("trigoros", "trigo"), ("maiz", "maiz"), ("girasol", "girasol")):
+        b = re.search(rf'class="board board-{clase}\s*".*?<div class="price">(.*?)</div>', c, re.S)
+        if not b:
+            errores.append(f"Pizarra CAC: no se encontró {clase}")
+            continue
+        bloque = b[1]
+        est = "S/C" in bloque
+        m = re.search(r"\$([\d.,]+)", bloque)
+        if not m:
+            errores.append(f"Pizarra CAC: {clase} sin precio")
+            continue
+        nota = f"Pizarra Cámara Arbitral de Cereales de Rosario, {fx}"
+        if est:
+            nota += " (sin cotización: precio estimado por la Cámara)"
+        set_dato(id_, num(m[1]), fx, nota)
+        cargados.append(id_)
+    return cargados
+
+
+@fuente("Granos Rosario")
 def _granos():
+    try:
+        if len(granos_cac()) == 3:
+            return
+    except Exception as e:  # noqa: BLE001
+        print("Pizarra CAC falló, pruebo BCR:", e)
     c = html("https://www.bcr.com.ar/es/mercados/mercado-de-granos/cotizaciones/cotizaciones-locales-0")
     head = re.search(r"<thead.*?</thead>", c, re.S)
     fechas = re.findall(r"\d{2}/\d{2}/\d{4}", head[0] if head else "")
