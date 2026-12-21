@@ -35,6 +35,7 @@ except Exception:
     prev = {}
 items = prev.get("items", {}) or {}
 fut = prev.get("fut")
+series = prev.get("series", {}) or {}  # historia mensual para los gráficos: {id: {"pos": [[mes, valor], ...], ...}}
 
 
 def num(s):
@@ -214,7 +215,9 @@ def _granos():
 
 @fuente("Hacienda INMAG (Mercado Agroganadero)")
 def _inmag():
-    ini = (AHORA - timedelta(days=21)).strftime("%d/%m/%Y")
+    # 13 meses completos hacia atrás: sirve para el último dato diario y para la serie mensual
+    m0 = AHORA.month - 1 - 12
+    ini = datetime(AHORA.year + m0 // 12, m0 % 12 + 1, 1).strftime("%d/%m/%Y")
     fin = AHORA.strftime("%d/%m/%Y")
     r = requests.post("https://www.mercadoagroganadero.com.ar/dll/hacienda2.dll/haciinfo000011",
                       data={"ID": "", "CP": "", "FLASH": "", "USUARIO": "SIN IDENTIFICAR", "OPCIONMENU": "",
@@ -224,12 +227,25 @@ def _inmag():
     filas = re.findall(r"<TD[^>]*>\w{2}&nbsp;(\d{2}/\d{2}/\d{4})</TD>\s*<TD[^>]*>[^<]*</TD>\s*<TD[^>]*>[^<]*</TD>"
                        r"\s*<TD[^>]*>\s*([\d.]+,\d+)\s*</TD>", r.text, re.I)
     if not filas:
-        raise ValueError("no hay días cerrados con índice en las últimas 3 semanas")
+        raise ValueError("no hay días cerrados con índice en los últimos 13 meses")
     (f1, v1) = filas[-1]
     ant = num(filas[-2][1]) if len(filas) > 1 else None
     fx = f"{f1[:6]}{f1[-2:]}"
     set_dato("inmag", num(v1), fx, f"Mercado Agroganadero (Cañuelas), INMAG del {f1}. Anterior: {filas[-2][0] if len(filas) > 1 else 's/d'}",
              anterior=ant)
+    # Serie mensual: promedio simple de los días con índice de cada mes
+    meses = {}
+    for f, v in filas:
+        d = datetime.strptime(f, "%d/%m/%Y")
+        meses.setdefault((d.year, d.month), []).append(num(v))
+    claves = sorted(meses)[-13:]
+    actual = (AHORA.year, AHORA.month)
+    series["inmag"] = {
+        "pos": [[fmt_mes(datetime(a, m, 1)), round(sum(meses[(a, m)]) / len(meses[(a, m)]), 1), len(meses[(a, m)])]
+                for a, m in claves],
+        "parcial": fmt_mes(datetime(*actual, 1)) if claves and claves[-1] == actual else None,
+        "nota": "Promedio mensual del INMAG diario (días con índice calculado)",
+    }
 
 
 @fuente("Dólar futuro A3")
@@ -376,6 +392,14 @@ if COMPLETO:
         set_dato("ipcva", round(prom(c)), per,
                  f"INDEC, precios promedio GBA ({per}). Promedio simple de 5 cortes: {detalle}",
                  anterior=round(prom(c - 1)))
+        # Serie de 13 meses (para la variación interanual y el gráfico)
+        pos = []
+        d = datetime(anio, mes + 1, 1)
+        for k in range(c, max(c - 13, 1), -1):
+            pos.append([fmt_mes(d), round(prom(k))])
+            d = datetime(d.year - (d.month == 1), (d.month - 2) % 12 + 1, 1)
+        series["ipcva"] = {"pos": pos[::-1], "parcial": None,
+                           "nota": "Promedio simple de asado, picada común, paleta, cuadril y nalga (GBA)"}
 
     @fuente("Ventas supermercados (INDEC)")
     def _super():
@@ -459,6 +483,7 @@ res = {
     "actualizado": AHORA.strftime("%d/%m/%Y %H:%M"),
     "items": items,
     "fut": fut,
+    "series": series,
     "ok": ok,
     "errores": errores,
 }
