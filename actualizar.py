@@ -36,6 +36,9 @@ except Exception:
 items = prev.get("items", {}) or {}
 fut = prev.get("fut")
 series = prev.get("series", {}) or {}  # historia mensual para los gráficos: {id: {"pos": [[mes, valor], ...], ...}}
+# Historia de cada variable (tooltips con gráfico, alertas): {id: [[periodo, valor], ...]} en orden.
+# Diarias con período "dd/mm/yy"; mensuales con "mmm-yy". La corrida completa la rellena 12 meses hacia atrás.
+hist = prev.get("hist", {}) or {}
 
 
 def num(s):
@@ -86,6 +89,37 @@ def set_dato(id_, ultimo, periodo, nota, anterior="auto", acum=None, ia=None):
         h["ia"] = ia
     items[id_] = h
     ok.append(id_)
+
+
+def clave_per(p):
+    """Orden cronológico de un período 'dd/mm/yy' o 'mmm-yy'."""
+    if "/" in p:
+        d, m, a = p.split("/")
+        return (int(a), int(m), int(d))
+    m, a = p.split("-")
+    return (int(a), MES.index(m) + 1, 0)
+
+
+def poner_hist(id_, pares):
+    """Mezcla [(periodo, valor), ...] en la historia de id_ (el valor nuevo pisa al del mismo período)."""
+    h = {p: v for p, v in hist.get(id_, [])}
+    for p, v in pares:
+        if p and isinstance(v, (int, float)):
+            h[p] = round(float(v), 4)
+    orden = sorted(h, key=clave_per)
+    if orden:
+        diaria = "/" in orden[-1]
+        a, m, d = clave_per(orden[-1])
+        limite = (a - 1, m, d) if diaria else (a - 3, m, 0)  # diarias: 12 meses; mensuales: 3 años
+        orden = [p for p in orden if clave_per(p) >= limite]
+    hist[id_] = [[p, h[p]] for p in orden]
+
+
+def ddmmyy(d):
+    return d.strftime("%d/%m/%y")
+
+
+HACE_UN_ANIO = (AHORA - timedelta(days=372)).replace(tzinfo=None)
 
 
 def fuente(nombre):
@@ -240,6 +274,7 @@ def _inmag():
         meses.setdefault((d.year, d.month), []).append(num(v))
     claves = sorted(meses)[-13:]
     actual = (AHORA.year, AHORA.month)
+    poner_hist("inmag", [(f"{f[:6]}{f[-2:]}", num(v)) for f, v in filas])
     series["inmag"] = {
         "pos": [[fmt_mes(datetime(a, m, 1)), round(sum(meses[(a, m)]) / len(meses[(a, m)]), 1), len(meses[(a, m)])]
                 for a, m in claves],
@@ -348,6 +383,9 @@ if COMPLETO:
                         break
             set_dato(id_, round(wm.cell_value(rm, c), 1), per, f"INDEC, series del IPC ({per})",
                      anterior=round(wm.cell_value(rm, c - 1), 1), acum=acum, ia=ia)
+            hr = fila_cabecera(wm, c)
+            poner_hist(id_, [(mes_texto(xls_celda(wm, hr, k)), round(wm.cell_value(rm, k), 1))
+                             for k in range(max(1, c - 12), c + 1) if isinstance(wm.cell_value(rm, k), float)])
 
     @fuente("IPIM (INDEC)")
     def _ipim():
@@ -369,6 +407,13 @@ if COMPLETO:
             set_dato(id_, round((v2 / v1 - 1) * 100, 2), per,
                      f"INDEC, serie SIPM ({per}, variaciones calculadas sobre el índice)",
                      anterior=round((v1 / v0 - 1) * 100, 2), ia=ia)
+            pares = []
+            for k in range(c - 12, c + 1):
+                a, b = ws.cell_value(r, k - 1), ws.cell_value(r, k)
+                if isinstance(a, float) and isinstance(b, float) and a:
+                    mk = k - 2
+                    pares.append((fmt_mes(datetime(2015 + (11 + mk) // 12, (11 + mk) % 12 + 1, 1)), round((b / a - 1) * 100, 2)))
+            poner_hist(id_, pares)
 
     @fuente("Carne al consumidor (INDEC)")
     def _carne():
@@ -402,6 +447,7 @@ if COMPLETO:
             d = datetime(d.year - (d.month == 1), (d.month - 2) % 12 + 1, 1)
         series["ipcva"] = {"pos": pos[::-1], "parcial": None,
                            "nota": "Promedio simple de asado, picada común, paleta, cuadril y nalga (GBA)"}
+        poner_hist("ipcva", [(p[0], p[1]) for p in series["ipcva"]["pos"]])
 
     @fuente("Ventas supermercados (INDEC)")
     def _super():
@@ -424,6 +470,7 @@ if COMPLETO:
         per = mes_texto(a1)
         set_dato("super", round(v1, 1), per,
                  f"INDEC, Encuesta de supermercados, precios constantes, var. % i.a. ({per})", anterior=round(v0, 1))
+        poner_hist("super", [(mes_texto(a), round(v, 1)) for a, v in filas[-13:]])
 
     @fuente("REM (BCRA)")
     def _rem():
@@ -479,23 +526,86 @@ if COMPLETO:
         per = f"{MES[MESES_LARGOS.index(ls[0][0].lower())]}-{ls[0][1][2:]}"
         set_dato("icc", v(ms[0]), per, f"UTDT, informe ICC {ls[0][0]} {ls[0][1]}",
                  anterior=v(ms[1]) if len(ms) > 1 else None)
+        # Informes anteriores listados en la misma página (mes del titular + año de la lista)
+        pares = []
+        for m, (mes_l, anio) in zip(ms, ls):
+            if m[2].lower() == mes_l.lower():
+                pares.append((f"{MES[MESES_LARGOS.index(mes_l.lower())]}-{anio[2:]}", v(m)))
+        poner_hist("icc", pares)
+
+# ============================ HISTORIA 12 MESES =================================
+# Las diarias se rellenan hacia atrás en la corrida completa (o si todavía hay poca
+# historia); en las demás corridas sólo se agrega el dato del día.
+def falta(id_):
+    return COMPLETO or len(hist.get(id_, [])) < 60
+
+
+def ambito(ruta, col):
+    u = f"https://mercados.ambito.com//{ruta}/historico-general/{HACE_UN_ANIO:%Y-%m-%d}/{AHORA:%Y-%m-%d}"
+    r = requests.get(u, headers=UA, timeout=45)
+    r.raise_for_status()
+    return [(ddmmyy(datetime.strptime(f[0], "%d/%m/%Y")), num(f[col])) for f in r.json()[1:]]
+
+
+if falta("bna"):
+    @fuente("Historia BNA (Ámbito)")
+    def _h_bna():
+        poner_hist("bna", ambito("dolarnacion", 2))
+
+if falta("ccl"):
+    @fuente("Historia CCL (Ámbito)")
+    def _h_ccl():
+        poner_hist("ccl", ambito("dolarrava/cl", 1))
+
+for _id, _var in (("tamar", 44), ("a3500", 5)):
+    if falta(_id):
+        @fuente(f"Historia {_id} (BCRA)")
+        def _h_bcra():
+            r = requests.get(f"https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/{_var}",
+                             params={"desde": f"{HACE_UN_ANIO:%Y-%m-%d}", "hasta": f"{AHORA:%Y-%m-%d}", "limit": 3000},
+                             headers=UA, timeout=60)
+            r.raise_for_status()
+            res = r.json().get("results", [])
+            obs = [o for x in (res if isinstance(res, list) else [res]) for o in (x.get("detalle") or [x])]
+            poner_hist(_id, [(ddmmyy(datetime.fromisoformat(o["fecha"][:10])), o["valor"]) for o in obs if o.get("fecha")])
+
+for _id, _prod in (("trigoros", 8), ("maiz", 3), ("girasol", 9)):
+    # La consulta pagina de a 10 días: se recorre una sola vez (cuando falta historia);
+    # después cada corrida suma el dato del día.
+    if len(hist.get(_id, [])) < 150:
+        @fuente(f"Historia {_id} (Cámara Arbitral)")
+        def _h_granos():
+            filas = []
+            for pag in range(40):
+                c = html("https://www.cac.bcr.com.ar/es/precios-de-pizarra/consultas?"
+                         f"product={_prod}&type=any&date_start={HACE_UN_ANIO:%Y-%m-%d}&date_end={AHORA:%Y-%m-%d}"
+                         f"&period=day&page={pag}", timeout=60)
+                f = re.findall(r"<td[^>]*>\s*(\d{2}/\d{2}/\d{4})\s*</td>\s*<td[^>]*>(?:(?!</td>).)*</td>\s*<td[^>]*>\s*\$([\d.,]+)\s*</td>",
+                               c, re.S)
+                filas += f
+                if not f or f"page={pag + 1}" not in c:
+                    break
+            if not filas:
+                raise ValueError("la consulta no devolvió precios")
+            poner_hist(_id, [(ddmmyy(datetime.strptime(f, "%d/%m/%Y")), num(v)) for f, v in filas])
 
 # =============================== GUARDAR =======================================
 # --- Historia de cada variable (para alertas y tendencias) --------------------
 # hist[id] = [[periodo, valor], ...] en orden; un valor por período (el último del día
 # en las diarias, el del mes en las mensuales). Si la fuente falla, no se agrega nada.
-hist = prev.get("hist", {}) or {}
 for id_, it in items.items():
     per, val = it.get("periodo"), it.get("ultimo")
-    if not per or not isinstance(val, (int, float)):
-        continue
-    h = hist.setdefault(id_, [])
-    if h and h[-1][0] == per:
-        h[-1][1] = val
-    elif not any(x[0] == per for x in h):
-        h.append([per, val])
-    tope = 400 if "/" in per else 36  # diarias: ~1,5 años hábiles; mensuales: 3 años
-    del h[:-tope]
+    if per and isinstance(val, (int, float)):
+        try:
+            poner_hist(id_, [(per, val)])
+        except Exception as e:  # noqa: BLE001
+            errores.append(f"Historia {id_}: {e}")
+# Brecha: (CCL / BNA - 1) en los días con ambos datos
+try:
+    bna_h = dict(map(tuple, hist.get("bna", [])))
+    poner_hist("brecha", [(p, (v / bna_h[p] - 1) * 100) for p, v in hist.get("ccl", []) if bna_h.get(p)])
+except Exception as e:  # noqa: BLE001
+    errores.append(f"Historia brecha: {e}")
 
 res = {
     "actualizado": AHORA.strftime("%d/%m/%Y %H:%M"),
