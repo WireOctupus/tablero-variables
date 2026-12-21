@@ -1,0 +1,171 @@
+{
+ "actualizado": "21/12/2026 09:37",
+ "items": {
+  "maiz": {
+   "ultimo": 289800.0,
+   "periodo": "17/12/26",
+   "nota": "Pizarra Cámara Arbitral Rosario (BCR), 17/12/26",
+   "anterior": 290000.0
+  },
+  "tamar": {
+   "ultimo": 25.375,
+   "periodo": "17/12/26",
+   "nota": "API BCRA, TAMAR bancos privados (TNA), 17/12/2026",
+   "anterior": 25.6875
+  },
+  "ipim": {
+   "ultimo": -0.03,
+   "periodo": "nov-26",
+   "nota": "INDEC, serie SIPM (nov-26, variación calculada sobre el índice)",
+   "anterior": 1.58
+  },
+  "a3500": {
+   "ultimo": 1622.943,
+   "periodo": "18/12/26",
+   "nota": "API BCRA, Com. A 3500, 18/12/2026",
+   "anterior": 1617.6793
+  },
+  "icc": {
+   "ultimo": -1.3,
+   "periodo": "nov-26",
+   "nota": "UTDT, informe ICC Noviembre 2026",
+   "anterior": 0.8
+  },
+  "trigoros": {
+   "ultimo": 322000.0,
+   "periodo": "17/12/26",
+   "nota": "Pizarra Cámara Arbitral Rosario (BCR), 17/12/26",
+   "anterior": 330000.0
+  },
+  "super": {
+   "ultimo": -3.0,
+   "periodo": "sep-26",
+   "nota": "INDEC, Encuesta de supermercados, precios constantes, var. % i.a. (sep-26)",
+   "anterior": -3.7
+  },
+  "rem": {
+   "ultimo": 1.94,
+   "periodo": "dic-26",
+   "nota": "REM de nov-26, mediana para dic-26. Anterior: lo que esperaba el REM previo para el mismo mes",
+   "anterior": 1.84
+  },
+  "ccl": {
+   "ultimo": 1751.96,
+   "periodo": "21/12/26",
+   "nota": "Infobae / Reuters, 21/12/2026 09:37",
+   "anterior": 1757.07
+  },
+  "ipcalim": {
+   "ultimo": 0.1,
+   "periodo": "nov-26",
+   "nota": "INDEC, series del IPC (nov-26)",
+   "anterior": 2.0,
+   "acum": 27.1,
+   "ia": 31.1
+  },
+  "ipimalim": {
+   "ultimo": 1.38,
+   "periodo": "nov-26",
+   "nota": "INDEC, serie SIPM (nov-26, variación calculada sobre el índice)",
+   "anterior": 0.49
+  },
+  "bna": {
+   "ultimo": 1650.0,
+   "periodo": "18/12/26",
+   "nota": "Banco Nación, billete venta, 18/12/26",
+   "anterior": 1645
+  },
+  "ipc": {
+   "ultimo": 1.5,
+   "periodo": "nov-26",
+   "nota": "INDEC, series del IPC (nov-26)",
+   "anterior": 2.2,
+   "acum": 28.3,
+   "ia": 31.9
+  }
+ },
+ "fut": {
+  "captura": "21/12/2026 09:37",
+  "pos": [
+   [
+    "dic-26",
+    null,
+    1630.0
+   ],
+   [
+    "ene-27",
+    null,
+    1665.5
+   ],
+   [
+    "feb-27",
+    null,
+    1696.5
+   ],
+   [
+    "mar-27",
+    null,
+    1733.0
+   ],
+   [
+    "abr-27",
+    null,
+    1770.0
+   ],
+   [
+    "may-27",
+    null,
+    1805.5
+   ],
+   [
+    "jun-27",
+    null,
+    1841.0
+   ],
+   [
+    "jul-27",
+    null,
+    1876.0
+   ],
+   [
+    "ago-27",
+    null,
+    1916.0
+   ],
+   [
+    "sep-27",
+    null,
+    1984.0
+   ],
+   [
+    "oct-27",
+    null,
+    2065.0
+   ],
+   [
+    "nov-27",
+    null,
+    2155.0
+   ]
+  ]
+ },
+ "ok": [
+  "bna",
+  "ccl",
+  "tamar",
+  "a3500",
+  "trigoros",
+  "maiz",
+  "fut",
+  "ipc",
+  "ipcalim",
+  "ipim",
+  "ipimalim",
+  "super",
+  "rem",
+  "icc"
+ ],
+ "errores": [
+  "Granos: Girasol sin cotización en la pizarra"
+ ]
+}
