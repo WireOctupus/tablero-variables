@@ -364,9 +364,11 @@ if COMPLETO:
             mes = c - 2
             d = datetime(2015 + (11 + mes) // 12, (11 + mes) % 12 + 1, 1)
             per = fmt_mes(d)
+            v12 = ws.cell_value(r, c - 12)
+            ia = round((v2 / v12 - 1) * 100, 1) if isinstance(v12, float) and v12 else None
             set_dato(id_, round((v2 / v1 - 1) * 100, 2), per,
-                     f"INDEC, serie SIPM ({per}, variación calculada sobre el índice)",
-                     anterior=round((v1 / v0 - 1) * 100, 2))
+                     f"INDEC, serie SIPM ({per}, variaciones calculadas sobre el índice)",
+                     anterior=round((v1 / v0 - 1) * 100, 2), ia=ia)
 
     @fuente("Carne al consumidor (INDEC)")
     def _carne():
