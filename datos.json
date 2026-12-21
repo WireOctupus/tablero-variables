@@ -1,5 +1,5 @@
 {
- "actualizado": "21/12/2026 09:37",
+ "actualizado": "21/12/2026 10:25",
  "items": {
   "maiz": {
    "ultimo": 289800.0,
@@ -52,7 +52,7 @@
   "ccl": {
    "ultimo": 1751.96,
    "periodo": "21/12/26",
-   "nota": "Infobae / Reuters, 21/12/2026 09:37",
+   "nota": "Infobae / Reuters, 21/12/2026 10:25",
    "anterior": 1757.07
   },
   "ipcalim": {
@@ -71,9 +71,9 @@
   },
   "bna": {
    "ultimo": 1650.0,
-   "periodo": "18/12/26",
-   "nota": "Banco Nación, billete venta, 18/12/26",
-   "anterior": 1645
+   "periodo": "21/12/26",
+   "nota": "Banco Nación, billete venta, 21/12/26",
+   "anterior": 1650.0
   },
   "ipc": {
    "ultimo": 1.5,
@@ -85,7 +85,7 @@
   }
  },
  "fut": {
-  "captura": "21/12/2026 09:37",
+  "captura": "21/12/2026 10:25",
   "pos": [
    [
     "dic-26",
@@ -154,8 +154,6 @@
   "ccl",
   "tamar",
   "a3500",
-  "trigoros",
-  "maiz",
   "fut",
   "ipc",
   "ipcalim",
@@ -166,6 +164,6 @@
   "icc"
  ],
  "errores": [
-  "Granos: Girasol sin cotización en la pizarra"
+  "Granos Rosario (BCR): HTTPError: 500 Server Error: 500 Service unavailable (with message) for url: https://www.bcr.com.ar/es/mercados/mercado-de-granos/cotizaciones/cotizaciones-locales-0"
  ]
 }
