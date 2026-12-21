@@ -1,11 +1,11 @@
 {
- "actualizado": "21/12/2026 10:25",
+ "actualizado": "21/12/2026 10:46",
  "items": {
   "maiz": {
-   "ultimo": 289800.0,
-   "periodo": "17/12/26",
-   "nota": "Pizarra Cámara Arbitral Rosario (BCR), 17/12/26",
-   "anterior": 290000.0
+   "ultimo": 290700.0,
+   "periodo": "18/12/26",
+   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 18/12/26",
+   "anterior": 289800.0
   },
   "tamar": {
    "ultimo": 25.375,
@@ -32,10 +32,10 @@
    "anterior": 0.8
   },
   "trigoros": {
-   "ultimo": 322000.0,
-   "periodo": "17/12/26",
-   "nota": "Pizarra Cámara Arbitral Rosario (BCR), 17/12/26",
-   "anterior": 330000.0
+   "ultimo": 323000.0,
+   "periodo": "18/12/26",
+   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 18/12/26",
+   "anterior": 322000.0
   },
   "super": {
    "ultimo": -3.0,
@@ -50,9 +50,9 @@
    "anterior": 1.84
   },
   "ccl": {
-   "ultimo": 1751.96,
+   "ultimo": 1753.42,
    "periodo": "21/12/26",
-   "nota": "Infobae / Reuters, 21/12/2026 10:25",
+   "nota": "Infobae / Reuters, 21/12/2026 10:46",
    "anterior": 1757.07
   },
   "ipcalim": {
@@ -82,10 +82,16 @@
    "anterior": 2.2,
    "acum": 28.3,
    "ia": 31.9
+  },
+  "girasol": {
+   "ultimo": 613700.0,
+   "periodo": "18/12/26",
+   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 18/12/26 (sin cotización: precio estimado por la Cámara)",
+   "anterior": null
   }
  },
  "fut": {
-  "captura": "21/12/2026 10:25",
+  "captura": "21/12/2026 10:46",
   "pos": [
    [
     "dic-26",
@@ -94,7 +100,7 @@
    ],
    [
     "ene-27",
-    null,
+    1668.0,
     1665.5
    ],
    [
@@ -109,7 +115,7 @@
    ],
    [
     "abr-27",
-    null,
+    1772.0,
     1770.0
    ],
    [
@@ -154,6 +160,9 @@
   "ccl",
   "tamar",
   "a3500",
+  "trigoros",
+  "maiz",
+  "girasol",
   "fut",
   "ipc",
   "ipcalim",
@@ -163,7 +172,5 @@
   "rem",
   "icc"
  ],
- "errores": [
-  "Granos Rosario (BCR): HTTPError: 500 Server Error: 500 Service unavailable (with message) for url: https://www.bcr.com.ar/es/mercados/mercado-de-granos/cotizaciones/cotizaciones-locales-0"
- ]
+ "errores": []
 }
