@@ -481,11 +481,28 @@ if COMPLETO:
                  anterior=v(ms[1]) if len(ms) > 1 else None)
 
 # =============================== GUARDAR =======================================
+# --- Historia de cada variable (para alertas y tendencias) --------------------
+# hist[id] = [[periodo, valor], ...] en orden; un valor por período (el último del día
+# en las diarias, el del mes en las mensuales). Si la fuente falla, no se agrega nada.
+hist = prev.get("hist", {}) or {}
+for id_, it in items.items():
+    per, val = it.get("periodo"), it.get("ultimo")
+    if not per or not isinstance(val, (int, float)):
+        continue
+    h = hist.setdefault(id_, [])
+    if h and h[-1][0] == per:
+        h[-1][1] = val
+    elif not any(x[0] == per for x in h):
+        h.append([per, val])
+    tope = 400 if "/" in per else 36  # diarias: ~1,5 años hábiles; mensuales: 3 años
+    del h[:-tope]
+
 res = {
     "actualizado": AHORA.strftime("%d/%m/%Y %H:%M"),
     "items": items,
     "fut": fut,
     "series": series,
+    "hist": hist,
     "ok": ok,
     "errores": errores,
 }
