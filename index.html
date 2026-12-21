@@ -80,6 +80,7 @@ tr.serrow td{padding:0 12px 6px!important;height:auto}tr.serrow:hover td{backgro
 .fv{margin-left:6px;font-size:11px;font-weight:600;color:var(--ink)}
 .na{color:var(--ink3)}
 .fnote{font-size:11px;color:var(--ink3);padding:3px 12px 6px;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tip .th{margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}.tip .thk{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--ink2)}.tip .thk b{color:var(--ink)}.tip .thk small{color:var(--ink3)}.tip .schart{display:block;width:100%;height:auto;margin:2px 0}
 .fnote a{color:var(--ink2)}.tip{position:fixed;z-index:10;max-width:340px;background:var(--surface);color:var(--ink);border:1px solid var(--ring);
   border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 12px;font-size:12px;pointer-events:none;display:none}
 .tip b{display:block;font-size:13px;margin-bottom:4px}
@@ -183,6 +184,7 @@ const FUT = {
 /* Series mensuales para los gráficos: {id: {pos: [[mes, valor, (días)], ...], parcial: mes en curso o null, nota}} */
 const SERIES = {"inmag":{"pos":[["dic-25",4046.7,12],["ene-26",4135.0,12],["feb-26",4458.3,11],["mar-26",4457.4,12],["abr-26",4261.9,10],["may-26",4234.3,12],["jun-26",4181.8,14],["jul-26",4335.6,14],["ago-26",4300.8,12],["sep-26",4175.6,13],["oct-26",4127.9,11],["nov-26",4110.2,12],["dic-26",3936.6,10]],"parcial":"dic-26","nota":"Promedio mensual del INMAG diario (días con índice calculado)"},"ipcva":{"pos":[["nov-25",13430],["dic-25",14821],["ene-26",15359],["feb-26",16502],["mar-26",17722],["abr-26",17671],["may-26",17545],["jun-26",17485],["jul-26",17380],["ago-26",17467],["sep-26",17610],["oct-26",17605],["nov-26",17500]],"parcial":null,"nota":"Promedio simple de asado, picada común, paleta, cuadril y nalga (GBA)"}};
 
+const HIST = {};
 const KPIS = ["ipc","ipcalim","rem","super","bna","brecha"];
 /* Variables que se muestran solo en el encabezado (no se repiten en los paneles) */
 const SOLO_ENCABEZADO = ["rem","ipc","ipcalim","bna","brecha"];
@@ -263,13 +265,45 @@ function placeTip(x,y){
   tip.style.left=Math.min(x+14, innerWidth-w-8)+"px";
   tip.style.top=(y+h+20>innerHeight ? y-h-12 : y+14)+"px";
 }
+// Minigráfico de los últimos 12 meses en el tooltip de cada variable (datos: HIST)
+function fechaPer(p){
+  if (p.includes("/")) { const [d,m,a]=p.split("/").map(Number); return new Date(2000+a, m-1, d); }
+  const [m,a]=p.split("-"); return new Date(2000+Number(a), MESES_CORTOS.indexOf(m), 1);
+}
+const MESES_CORTOS = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+function histHTML(r){
+  const h = HIST[r.id]; if (!Array.isArray(h) || h.length < 3) return "";
+  let p = h.map(x=>[String(x[0]), Number(x[1])]).filter(x=>isFinite(x[1]));
+  const diaria = p.length && p[p.length-1][0].includes("/");
+  if (diaria){ const fin=fechaPer(p[p.length-1][0]); const ini=new Date(fin); ini.setFullYear(ini.getFullYear()-1); p=p.filter(x=>fechaPer(x[0])>=ini); }
+  else p = p.slice(-13);
+  const n=p.length; if (n<3) return "";
+  const W=320, H=86, L=4, R=4, T=8, B=16;
+  const vals=p.map(x=>x[1]); let lo=Math.min(...vals), hi=Math.max(...vals);
+  const iMax=vals.indexOf(hi), iMin=vals.indexOf(lo);
+  if (hi===lo){ hi+=1; lo-=1; }
+  const t0=fechaPer(p[0][0]).getTime(), t1=fechaPer(p[n-1][0]).getTime();
+  const X=i=> L + (t1>t0 ? (fechaPer(p[i][0]).getTime()-t0)/(t1-t0) : i/(n-1))*(W-L-R);
+  const Y=v=> T + (hi-v)*(H-T-B)/(hi-lo);
+  const cero = (lo<0 && hi>0) ? `<line x1="${L}" x2="${W-R}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" class="sg"/>` : "";
+  const linea=p.map((x,i)=>`${i?"L":"M"}${X(i).toFixed(1)},${Y(x[1]).toFixed(1)}`).join("");
+  const pts = diaria ? "" : p.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x[1]).toFixed(1)}" r="2" class="sp"/>`).join("");
+  const ult=`<circle cx="${X(n-1).toFixed(1)}" cy="${Y(vals[n-1]).toFixed(1)}" r="3.5" class="sp"/>`;
+  const ejeX=`<text x="${L}" y="${H-3}" class="sx">${esc(p[0][0])}</text><text x="${W-R}" y="${H-3}" class="sx" text-anchor="end">${esc(p[n-1][0])}</text>`;
+  const ini=vals[0], fin=vals[n-1];
+  const cambio = r.unidad==="%" ? `${(fin-ini)>=0?"+":""}${nf(1).format(fin-ini)} p.p.` : `${(fin/ini-1)>=0?"+":""}${nf(1).format((fin/ini-1)*100)}%`;
+  return `<div class="th"><div class="thk"><span>Últimos 12 meses${diaria?" · diario":" · mensual"}</span><span>Cambio: <b>${cambio}</b></span></div>
+    <svg viewBox="0 0 ${W} ${H}" class="schart" role="img" aria-label="${esc(r.var)}: últimos 12 meses">${cero}<path d="${linea}" class="sl"/>${pts}${ult}${ejeX}</svg>
+    <div class="thk"><span>Máx. ${fmtVal(r,Math.max(...vals))} <small>${esc(p[iMax][0])}</small></span><span>Mín. ${fmtVal(r,Math.min(...vals))} <small>${esc(p[iMin][0])}</small></span></div></div>`;
+}
+
 function showTip(el, x, y){
   const r=byId[el.dataset.id]; if(!r) return;
   tip.innerHTML = `<b>${esc(r.var)}</b>
    <div><span class="k">Serie:</span> ${esc(r.serie)}</div>
    <div><span class="k">Fuente:</span> ${esc(r.fuente)} · ${esc(r.per)}</div>
    <div><span class="k">Último:</span> ${fmtVal(r,r.ultimo)} ${r.periodo?"("+esc(r.periodo)+")":""} · <span class="k">Anterior:</span> ${fmtVal(r,r.anterior)}</div>
-   ${("acum" in r)?`<div><span class="k">Acumulado año:</span> ${fmtVal(r,r.acum)} · <span class="k">Interanual:</span> ${fmtVal(r,r.ia)}</div>`:""}<div><span class="k">Para qué sirve:</span> ${esc(r.uso)}</div>${r.nota?`<div style="margin-top:4px;color:var(--ink2)"><i>${esc(r.nota)}</i></div>`:""}`;
+   ${("acum" in r)?`<div><span class="k">Acumulado año:</span> ${fmtVal(r,r.acum)} · <span class="k">Interanual:</span> ${fmtVal(r,r.ia)}</div>`:""}<div><span class="k">Para qué sirve:</span> ${esc(r.uso)}</div>${r.nota?`<div style="margin-top:4px;color:var(--ink2)"><i>${esc(r.nota)}</i></div>`:""}${histHTML(r)}`;
   placeTip(x,y);
 }
 function showFutTip(x, cx, cy){
@@ -405,7 +439,7 @@ render();
       if (typeof v.acum === "number") r.acum = v.acum;
       if (typeof v.ia === "number") r.ia = v.ia;
     }
-    if (j.series && typeof j.series === "object") Object.assign(SERIES, j.series);
+    if (j.series && typeof j.series === "object") Object.assign(SERIES, j.series); if (j.hist && typeof j.hist === "object") Object.assign(HIST, j.hist);
     if (j.fut && Array.isArray(j.fut.pos) && j.fut.pos.length){
       FUT.pos = j.fut.pos.map(p => [String(p[0]), p[1] == null ? null : Number(p[1]), Number(p[2])]);
       FUT.captura = String(j.fut.captura || "");
