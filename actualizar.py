@@ -472,6 +472,51 @@ if COMPLETO:
                  f"INDEC, Encuesta de supermercados, precios constantes, var. % i.a. ({per})", anterior=round(v0, 1))
         poner_hist("super", [(mes_texto(a), round(v, 1)) for a, v in filas[-13:]])
 
+    def emae_filas(ws):
+        """{(año, mes): nº de fila}. El año está en la columna A (sólo en enero) y el mes en la B."""
+        filas, anio = {}, None
+        for r in range(ws.nrows):
+            a, m = ws.cell_value(r, 0), str(ws.cell_value(r, 1)).strip().lower().rstrip("*")
+            if isinstance(a, float) and 2000 < a < 2100:
+                anio = int(a)
+            if anio and m in MESES_LARGOS:
+                filas[(anio, MESES_LARGOS.index(m) + 1)] = r
+        return filas
+
+    def emae_cargar(id_, ws, col_idx, detalle):
+        """Var. % i.a. calculada sobre el índice original; historia de 13 meses."""
+        filas = emae_filas(ws)
+        idx = {k: ws.cell_value(r, col_idx) for k, r in filas.items()}
+        idx = {k: v for k, v in idx.items() if isinstance(v, float) and v}
+        ia = lambda k: (idx[k] / idx[(k[0] - 1, k[1])] - 1) * 100  # noqa: E731
+        claves = sorted(k for k in idx if (k[0] - 1, k[1]) in idx)
+        if len(claves) < 13:
+            raise ValueError("faltan meses en la planilla")
+        u = claves[-1]
+        n = u[1]
+        acum = (sum(idx[(u[0], m)] for m in range(1, n + 1)) / sum(idx[(u[0] - 1, m)] for m in range(1, n + 1)) - 1) * 100
+        per = fmt_mes(datetime(*u, 1))
+        pct = lambda v: "0,0%" if abs(v) < 0.05 else f"{v:+.1f}%".replace(".", ",")  # noqa: E731
+        nota = f"INDEC, EMAE {per} (provisorio), var. % i.a. Acumulado del año: {pct(acum)} i.a."
+        set_dato(id_, round(ia(u), 2), per, nota + detalle(filas[u], pct), anterior=round(ia(claves[-2]), 2))
+        poner_hist(id_, [(fmt_mes(datetime(*k, 1)), round(ia(k), 2)) for k in claves[-13:]])
+
+    @fuente("EMAE nivel general (INDEC)")
+    def _emae():
+        ws = xls("https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_mensual_base2004.xls").sheet_by_index(0)
+        if "Original" not in str(ws.cell_value(2, 2)) or "Desestacionalizada" not in str(ws.cell_value(2, 4)):
+            raise ValueError("cambió el formato de la planilla")
+        emae_cargar("emae", ws, 2,
+                    lambda r, pct: f" Sin estacionalidad, contra el mes anterior: {pct(ws.cell_value(r, 5))}")
+
+    @fuente("EMAE Comercio (INDEC)")
+    def _emaecom():
+        ws = xls("https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_actividad_base2004.xls").sheet_by_index(0)
+        col = next((c for c in range(ws.ncols) if "Comercio" in str(ws.cell_value(2, c))), -1)
+        if col < 0:
+            raise ValueError("no se encontró la columna Comercio")
+        emae_cargar("emaecom", ws, col, lambda r, pct: "")
+
     @fuente("REM (BCRA)")
     def _rem():
         from openpyxl import load_workbook
