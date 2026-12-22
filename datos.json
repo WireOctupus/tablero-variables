@@ -1,5 +1,5 @@
 {
- "actualizado": "21/12/2026 23:38",
+ "actualizado": "22/12/2026 01:06",
  "items": {
   "maiz": {
    "ultimo": 290700.0,
@@ -51,10 +51,10 @@
    "anterior": 1.84
   },
   "ccl": {
-   "ultimo": 1762.83,
-   "periodo": "21/12/26",
-   "nota": "Infobae / Reuters, 21/12/2026 23:38",
-   "anterior": 1757.07
+   "ultimo": 1753.42,
+   "periodo": "22/12/26",
+   "nota": "Infobae / Reuters, 22/12/2026 01:06",
+   "anterior": 1762.83
   },
   "ipcalim": {
    "ultimo": 0.1,
@@ -105,7 +105,7 @@
   }
  },
  "fut": {
-  "captura": "21/12/2026 23:38",
+  "captura": "22/12/2026 01:06",
   "pos": [
    [
     "dic-26",
@@ -5372,7 +5372,11 @@
    ],
    [
     "21/12/26",
-    1762.83
+    1761.25
+   ],
+   [
+    "22/12/26",
+    1753.42
    ]
   ],
   "ipcalim": [
@@ -9040,7 +9044,7 @@
    ],
    [
     "21/12/26",
-    6.5154
+    6.4199
    ]
   ]
  },
@@ -9053,7 +9057,15 @@
   "maiz",
   "girasol",
   "inmag",
-  "fut"
+  "fut",
+  "ipc",
+  "ipcalim",
+  "ipim",
+  "ipimalim",
+  "ipcva",
+  "super",
+  "rem",
+  "icc"
  ],
  "errores": []
 }
