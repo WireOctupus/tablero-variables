@@ -1,5 +1,5 @@
 {
- "actualizado": "22/12/2026 14:18",
+ "actualizado": "22/12/2026 16:54",
  "items": {
   "maiz": {
    "ultimo": 293000.0,
@@ -51,9 +51,9 @@
    "anterior": 1.84
   },
   "ccl": {
-   "ultimo": 1754.47,
+   "ultimo": 1759.68,
    "periodo": "22/12/26",
-   "nota": "Infobae / Reuters, 22/12/2026 14:18",
+   "nota": "Infobae / Reuters, 22/12/2026 16:54",
    "anterior": 1762.83
   },
   "ipcalim": {
@@ -117,7 +117,7 @@
   }
  },
  "fut": {
-  "captura": "22/12/2026 14:18",
+  "captura": "22/12/2026 16:54",
   "pos": [
    [
     "dic-26",
@@ -131,52 +131,52 @@
    ],
    [
     "feb-27",
-    1694.0,
+    1693.5,
     1694.5
    ],
    [
     "mar-27",
-    1729.0,
+    1729.5,
     1729.5
    ],
    [
     "abr-27",
-    null,
+    1762.0,
     1764.0
    ],
    [
     "may-27",
-    1797.0,
+    1796.0,
     1798.0
    ],
    [
     "jun-27",
-    1831.0,
+    1830.0,
     1831.5
    ],
    [
     "jul-27",
-    1874.5,
+    1864.0,
     1866.5
    ],
    [
     "ago-27",
-    1910.0,
+    1902.5,
     1908.0
    ],
    [
     "sep-27",
-    1984.0,
+    1962.5,
     1976.0
    ],
    [
     "oct-27",
-    null,
+    2040.0,
     2057.0
    ],
    [
     "nov-27",
-    2140.0,
+    2131.0,
     2142.0
    ]
   ]
@@ -5380,7 +5380,7 @@
    ],
    [
     "22/12/26",
-    1754.47
+    1759.68
    ]
   ],
   "ipcalim": [
@@ -9048,7 +9048,7 @@
    ],
    [
     "22/12/26",
-    6.0103
+    6.3251
    ]
   ],
   "emae": [
@@ -9169,18 +9169,7 @@
   "maiz",
   "girasol",
   "inmag",
-  "fut",
-  "ipc",
-  "ipcalim",
-  "ipim",
-  "ipimalim",
-  "ipcva",
-  "super",
-  "emae",
-  "emaecom",
-  "rem"
+  "fut"
  ],
- "errores": [
-  "Confianza consumidor (UTDT): HTTPError: 403 Client Error: Forbidden for url: https://www.utdt.edu/ver_contenido.php?id_contenido=2575&id_item_menu=4982"
- ]
+ "errores": []
 }
