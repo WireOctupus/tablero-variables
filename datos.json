@@ -1,5 +1,5 @@
 {
- "actualizado": "22/12/2026 22:17",
+ "actualizado": "23/12/2026 00:34",
  "items": {
   "maiz": {
    "ultimo": 293000.0,
@@ -51,10 +51,10 @@
    "anterior": 1.84
   },
   "ccl": {
-   "ultimo": 1757.61,
-   "periodo": "22/12/26",
-   "nota": "Infobae / Reuters, 22/12/2026 22:17",
-   "anterior": 1762.83
+   "ultimo": 1762.83,
+   "periodo": "23/12/26",
+   "nota": "Infobae / Reuters, 23/12/2026 00:34",
+   "anterior": 1757.61
   },
   "ipcalim": {
    "ultimo": 0.1,
@@ -117,7 +117,7 @@
   }
  },
  "fut": {
-  "captura": "22/12/2026 22:17",
+  "captura": "23/12/2026 00:34",
   "pos": [
    [
     "dic-26",
@@ -4335,10 +4335,6 @@
   ],
   "ccl": [
    [
-    "22/12/25",
-    1542.52
-   ],
-   [
     "23/12/25",
     1530.7
    ],
@@ -5380,7 +5376,11 @@
    ],
    [
     "22/12/26",
-    1757.61
+    1757.68
+   ],
+   [
+    "23/12/26",
+    1762.83
    ]
   ],
   "ipcalim": [
@@ -9048,7 +9048,7 @@
    ],
    [
     "22/12/26",
-    6.2
+    6.2042
    ]
   ],
   "emae": [
@@ -9169,7 +9169,18 @@
   "maiz",
   "girasol",
   "inmag",
-  "fut"
+  "fut",
+  "ipc",
+  "ipcalim",
+  "ipim",
+  "ipimalim",
+  "ipcva",
+  "super",
+  "emae",
+  "emaecom",
+  "rem"
  ],
- "errores": []
+ "errores": [
+  "Confianza consumidor (UTDT): HTTPError: 403 Client Error: Forbidden for url: https://www.utdt.edu/ver_contenido.php?id_contenido=2575&id_item_menu=4982"
+ ]
 }
