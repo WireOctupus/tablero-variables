@@ -1,11 +1,11 @@
 {
- "actualizado": "23/12/2026 00:34",
+ "actualizado": "23/12/2026 16:33",
  "items": {
   "maiz": {
-   "ultimo": 293000.0,
-   "periodo": "21/12/26",
-   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 21/12/26",
-   "anterior": 290700.0
+   "ultimo": 291400.0,
+   "periodo": "22/12/26",
+   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 22/12/26 (sin cotización: precio estimado por la Cámara)",
+   "anterior": 293000.0
   },
   "tamar": {
    "ultimo": 24.9375,
@@ -33,10 +33,10 @@
    "anterior": 0.8
   },
   "trigoros": {
-   "ultimo": 328650.0,
-   "periodo": "21/12/26",
-   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 21/12/26",
-   "anterior": 323000.0
+   "ultimo": 331895.0,
+   "periodo": "22/12/26",
+   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 22/12/26",
+   "anterior": 328650.0
   },
   "super": {
    "ultimo": -3.0,
@@ -51,9 +51,9 @@
    "anterior": 1.84
   },
   "ccl": {
-   "ultimo": 1762.83,
+   "ultimo": 1757.99,
    "periodo": "23/12/26",
-   "nota": "Infobae / Reuters, 23/12/2026 00:34",
+   "nota": "Infobae / Reuters, 23/12/2026 16:33",
    "anterior": 1757.61
   },
   "ipcalim": {
@@ -73,8 +73,8 @@
   },
   "bna": {
    "ultimo": 1655.0,
-   "periodo": "22/12/26",
-   "nota": "Banco Nación, billete venta, 22/12/26",
+   "periodo": "23/12/26",
+   "nota": "Banco Nación, billete venta, 23/12/26",
    "anterior": 1655.0
   },
   "ipc": {
@@ -86,10 +86,10 @@
    "ia": 31.9
   },
   "girasol": {
-   "ultimo": 607125.0,
-   "periodo": "21/12/26",
-   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 21/12/26 (sin cotización: precio estimado por la Cámara)",
-   "anterior": 613700.0
+   "ultimo": 600000.0,
+   "periodo": "22/12/26",
+   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 22/12/26 (sin cotización: precio estimado por la Cámara)",
+   "anterior": 607125.0
   },
   "inmag": {
    "ultimo": 3963.319,
@@ -117,67 +117,67 @@
   }
  },
  "fut": {
-  "captura": "23/12/2026 00:34",
+  "captura": "23/12/2026 16:33",
   "pos": [
    [
     "dic-26",
-    1629.0,
-    1630.0
+    1630.0,
+    1629.0
    ],
    [
     "ene-27",
-    1663.5,
-    1664.5
+    1664.5,
+    1663.0
    ],
    [
     "feb-27",
-    1693.5,
-    1694.5
+    1695.0,
+    1694.0
    ],
    [
     "mar-27",
-    1729.5,
+    1730.5,
     1729.5
    ],
    [
     "abr-27",
-    1762.0,
-    1764.0
+    1763.5,
+    1763.0
    ],
    [
     "may-27",
-    1796.0,
-    1798.0
+    1797.0,
+    1796.5
    ],
    [
     "jun-27",
-    1830.0,
-    1831.5
+    1832.5,
+    1830.5
    ],
    [
     "jul-27",
-    1864.0,
-    1866.5
+    1867.0,
+    1864.5
    ],
    [
     "ago-27",
-    1902.5,
-    1908.0
+    1908.0,
+    1906.0
    ],
    [
     "sep-27",
-    1962.5,
-    1976.0
+    1960.0,
+    1962.5
    ],
    [
     "oct-27",
-    2040.0,
-    2057.0
+    2035.0,
+    2040.0
    ],
    [
     "nov-27",
-    2131.0,
-    2142.0
+    2125.0,
+    2131.0
    ]
   ]
  },
@@ -1273,6 +1273,10 @@
    [
     "21/12/26",
     293000.0
+   ],
+   [
+    "22/12/26",
+    291400.0
    ]
   ],
   "tamar": [
@@ -4271,6 +4275,10 @@
    [
     "21/12/26",
     328650.0
+   ],
+   [
+    "22/12/26",
+    331895.0
    ]
   ],
   "super": [
@@ -5380,7 +5388,7 @@
    ],
    [
     "23/12/26",
-    1762.83
+    1757.99
    ]
   ],
   "ipcalim": [
@@ -5492,10 +5500,6 @@
    ]
   ],
   "bna": [
-   [
-    "22/12/25",
-    1475.0
-   ],
    [
     "23/12/25",
     1475.0
@@ -6442,6 +6446,10 @@
    ],
    [
     "22/12/26",
+    1655.0
+   ],
+   [
+    "23/12/26",
     1655.0
    ]
   ],
@@ -7459,6 +7467,10 @@
    [
     "21/12/26",
     607125.0
+   ],
+   [
+    "22/12/26",
+    600000.0
    ]
   ],
   "inmag": [
@@ -8098,10 +8110,6 @@
    ]
   ],
   "brecha": [
-   [
-    "22/12/25",
-    4.5776
-   ],
    [
     "23/12/25",
     3.7763
@@ -9049,6 +9057,10 @@
    [
     "22/12/26",
     6.2042
+   ],
+   [
+    "23/12/26",
+    6.223
    ]
   ],
   "emae": [
@@ -9169,18 +9181,7 @@
   "maiz",
   "girasol",
   "inmag",
-  "fut",
-  "ipc",
-  "ipcalim",
-  "ipim",
-  "ipimalim",
-  "ipcva",
-  "super",
-  "emae",
-  "emaecom",
-  "rem"
+  "fut"
  ],
- "errores": [
-  "Confianza consumidor (UTDT): HTTPError: 403 Client Error: Forbidden for url: https://www.utdt.edu/ver_contenido.php?id_contenido=2575&id_item_menu=4982"
- ]
+ "errores": []
 }
