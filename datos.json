@@ -1,5 +1,5 @@
 {
- "actualizado": "24/12/2026 16:29",
+ "actualizado": "24/12/2026 20:45",
  "items": {
   "maiz": {
    "ultimo": 291400.0,
@@ -51,9 +51,9 @@
    "anterior": 1.84
   },
   "ccl": {
-   "ultimo": 1802.47,
+   "ultimo": 1804.52,
    "periodo": "24/12/26",
-   "nota": "Infobae / Reuters, 24/12/2026 16:29",
+   "nota": "Infobae / Reuters, 24/12/2026 20:45",
    "anterior": 1763.73
   },
   "ipcalim": {
@@ -5392,7 +5392,7 @@
    ],
    [
     "24/12/26",
-    1802.47
+    1804.52
    ]
   ],
   "ipcalim": [
@@ -9064,7 +9064,7 @@
    ],
    [
     "24/12/26",
-    8.9106
+    9.0344
    ]
   ],
   "emae": [
@@ -9184,8 +9184,9 @@
   "trigoros",
   "maiz",
   "girasol",
-  "inmag",
-  "fut"
+  "inmag"
  ],
- "errores": []
+ "errores": [
+  "Dólar futuro A3: HTTPError: 503 Server Error: Service Unavailable for url: https://a3mercados.com.ar/api/market-data/stream?streams=Dashboard"
+ ]
 }
