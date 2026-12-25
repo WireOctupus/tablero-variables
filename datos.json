@@ -1,5 +1,5 @@
 {
- "actualizado": "24/12/2026 22:15",
+ "actualizado": "25/12/2026 00:19",
  "items": {
   "maiz": {
    "ultimo": 291400.0,
@@ -51,10 +51,10 @@
    "anterior": 1.84
   },
   "ccl": {
-   "ultimo": 1804.52,
-   "periodo": "24/12/26",
-   "nota": "Infobae / Reuters, 24/12/2026 22:15",
-   "anterior": 1763.73
+   "ultimo": 1763.73,
+   "periodo": "25/12/26",
+   "nota": "Infobae / Reuters, 25/12/2026 00:19",
+   "anterior": 1804.52
   },
   "ipcalim": {
    "ultimo": 0.1,
@@ -4347,10 +4347,6 @@
   ],
   "ccl": [
    [
-    "24/12/25",
-    1526.89
-   ],
-   [
     "25/12/25",
     1526.89
    ],
@@ -5392,7 +5388,11 @@
    ],
    [
     "24/12/26",
-    1804.52
+    1758.49
+   ],
+   [
+    "25/12/26",
+    1763.73
    ]
   ],
   "ipcalim": [
@@ -9064,7 +9064,7 @@
    ],
    [
     "24/12/26",
-    9.0344
+    6.2532
    ]
   ],
   "emae": [
@@ -9184,9 +9184,19 @@
   "trigoros",
   "maiz",
   "girasol",
-  "inmag"
+  "inmag",
+  "ipc",
+  "ipcalim",
+  "ipim",
+  "ipimalim",
+  "ipcva",
+  "super",
+  "emae",
+  "emaecom",
+  "rem"
  ],
  "errores": [
-  "Dólar futuro A3: HTTPError: 503 Server Error: Service Unavailable for url: https://a3mercados.com.ar/api/market-data/stream?streams=Dashboard"
+  "Dólar futuro A3: HTTPError: 503 Server Error: Service Unavailable for url: https://a3mercados.com.ar/api/market-data/stream?streams=Dashboard",
+  "Confianza consumidor (UTDT): HTTPError: 403 Client Error: Forbidden for url: https://www.utdt.edu/ver_contenido.php?id_contenido=2575&id_item_menu=4982"
  ]
 }
