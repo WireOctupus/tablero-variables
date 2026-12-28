@@ -1,17 +1,17 @@
 {
- "actualizado": "26/12/2026 00:17",
+ "actualizado": "28/12/2026 20:19",
  "items": {
   "maiz": {
-   "ultimo": 291400.0,
-   "periodo": "22/12/26",
-   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 22/12/26 (sin cotización: precio estimado por la Cámara)",
-   "anterior": 293000.0
+   "ultimo": 291600.0,
+   "periodo": "23/12/26",
+   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 23/12/26 (sin cotización: precio estimado por la Cámara)",
+   "anterior": 291400.0
   },
   "tamar": {
-   "ultimo": 24.625,
-   "periodo": "23/12/26",
-   "nota": "API BCRA, TAMAR bancos privados (TNA), 23/12/2026",
-   "anterior": 25.25
+   "ultimo": 24.5,
+   "periodo": "24/12/26",
+   "nota": "API BCRA, TAMAR bancos privados (TNA), 24/12/2026",
+   "anterior": 24.625
   },
   "ipim": {
    "ultimo": -0.03,
@@ -21,10 +21,10 @@
    "ia": 27.7
   },
   "a3500": {
-   "ultimo": 1629.9277,
-   "periodo": "24/12/26",
-   "nota": "API BCRA, Com. A 3500, 24/12/2026",
-   "anterior": 1629.2208
+   "ultimo": 1629.996,
+   "periodo": "28/12/26",
+   "nota": "API BCRA, Com. A 3500, 28/12/2026",
+   "anterior": 1629.9277
   },
   "icc": {
    "ultimo": -1.3,
@@ -33,10 +33,10 @@
    "anterior": 0.8
   },
   "trigoros": {
-   "ultimo": 331895.0,
-   "periodo": "22/12/26",
-   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 22/12/26",
-   "anterior": 328650.0
+   "ultimo": 332100.0,
+   "periodo": "23/12/26",
+   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 23/12/26",
+   "anterior": 331895.0
   },
   "super": {
    "ultimo": -3.0,
@@ -51,10 +51,10 @@
    "anterior": 1.84
   },
   "ccl": {
-   "ultimo": 1763.73,
-   "periodo": "26/12/26",
-   "nota": "Infobae / Reuters, 26/12/2026 00:17",
-   "anterior": 1804.52
+   "ultimo": 1744.52,
+   "periodo": "28/12/26",
+   "nota": "Infobae / Reuters, 28/12/2026 20:19",
+   "anterior": 1763.73
   },
   "ipcalim": {
    "ultimo": 0.1,
@@ -73,8 +73,8 @@
   },
   "bna": {
    "ultimo": 1655.0,
-   "periodo": "24/12/26",
-   "nota": "Banco Nación, billete venta, 24/12/26",
+   "periodo": "28/12/26",
+   "nota": "Banco Nación, billete venta, 28/12/26",
    "anterior": 1655.0
   },
   "ipc": {
@@ -86,10 +86,10 @@
    "ia": 31.9
   },
   "girasol": {
-   "ultimo": 600000.0,
-   "periodo": "22/12/26",
-   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 22/12/26 (sin cotización: precio estimado por la Cámara)",
-   "anterior": 607125.0
+   "ultimo": 607500.0,
+   "periodo": "23/12/26",
+   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 23/12/26 (sin cotización: precio estimado por la Cámara)",
+   "anterior": 600000.0
   },
   "inmag": {
    "ultimo": 3963.319,
@@ -117,67 +117,67 @@
   }
  },
  "fut": {
-  "captura": "24/12/2026 16:29",
+  "captura": "28/12/2026 20:19",
   "pos": [
    [
     "dic-26",
-    null,
-    1630.0
+    1628.0,
+    0.0
    ],
    [
     "ene-27",
-    null,
-    1665.0
+    1663.0,
+    0.0
    ],
    [
     "feb-27",
-    null,
-    1695.0
+    1693.0,
+    0.0
    ],
    [
     "mar-27",
-    null,
-    1730.5
+    1728.0,
+    0.0
    ],
    [
     "abr-27",
-    null,
-    1764.0
+    1763.0,
+    0.0
    ],
    [
     "may-27",
-    null,
-    1797.5
+    1795.0,
+    0.0
    ],
    [
     "jun-27",
-    null,
-    1832.5
+    1829.0,
+    0.0
    ],
    [
     "jul-27",
     null,
-    1867.0
+    0.0
    ],
    [
     "ago-27",
-    null,
-    1907.5
+    1907.5,
+    0.0
    ],
    [
     "sep-27",
-    null,
-    1960.0
+    1975.0,
+    0.0
    ],
    [
     "oct-27",
     null,
-    2035.0
+    0.0
    ],
    [
     "nov-27",
-    null,
-    2125.0
+    2115.0,
+    0.0
    ]
   ]
  },
@@ -314,10 +314,6 @@
  },
  "hist": {
   "maiz": [
-   [
-    "22/12/25",
-    274170.0
-   ],
    [
     "23/12/25",
     276864.0
@@ -1277,13 +1273,13 @@
    [
     "22/12/26",
     291400.0
+   ],
+   [
+    "23/12/26",
+    291600.0
    ]
   ],
   "tamar": [
-   [
-    "23/12/25",
-    29.4375
-   ],
    [
     "26/12/25",
     28.6875
@@ -2235,6 +2231,10 @@
    [
     "23/12/26",
     24.625
+   ],
+   [
+    "24/12/26",
+    24.5
    ]
   ],
   "ipim": [
@@ -2292,10 +2292,6 @@
    ]
   ],
   "a3500": [
-   [
-    "26/12/25",
-    1450.9167
-   ],
    [
     "29/12/25",
     1454.9167
@@ -3247,6 +3243,10 @@
    [
     "24/12/26",
     1629.9277
+   ],
+   [
+    "28/12/26",
+    1629.996
    ]
   ],
   "icc": [
@@ -3320,10 +3320,6 @@
    ]
   ],
   "trigoros": [
-   [
-    "22/12/25",
-    259740.0
-   ],
    [
     "23/12/25",
     259560.0
@@ -4283,6 +4279,10 @@
    [
     "22/12/26",
     331895.0
+   ],
+   [
+    "23/12/26",
+    332100.0
    ]
   ],
   "super": [
@@ -4346,10 +4346,6 @@
    ]
   ],
   "ccl": [
-   [
-    "26/12/25",
-    1530.7
-   ],
    [
     "29/12/25",
     1527.22
@@ -5393,6 +5389,10 @@
    [
     "26/12/26",
     1763.73
+   ],
+   [
+    "28/12/26",
+    1744.52
    ]
   ],
   "ipcalim": [
@@ -5504,10 +5504,6 @@
    ]
   ],
   "bna": [
-   [
-    "26/12/25",
-    1475.0
-   ],
    [
     "29/12/25",
     1475.0
@@ -6455,6 +6451,10 @@
    [
     "24/12/26",
     1655.0
+   ],
+   [
+    "28/12/26",
+    1655.0
    ]
   ],
   "ipc": [
@@ -6512,10 +6512,6 @@
    ]
   ],
   "girasol": [
-   [
-    "22/12/25",
-    490000.0
-   ],
    [
     "23/12/25",
     483000.0
@@ -7475,6 +7471,10 @@
    [
     "22/12/26",
     600000.0
+   ],
+   [
+    "23/12/26",
+    607500.0
    ]
   ],
   "inmag": [
@@ -8114,10 +8114,6 @@
    ]
   ],
   "brecha": [
-   [
-    "26/12/25",
-    3.7763
-   ],
    [
     "29/12/25",
     3.5403
@@ -9065,6 +9061,10 @@
    [
     "24/12/26",
     6.2532
+   ],
+   [
+    "28/12/26",
+    5.4091
    ]
   ],
   "emae": [
@@ -9185,18 +9185,7 @@
   "maiz",
   "girasol",
   "inmag",
-  "ipc",
-  "ipcalim",
-  "ipim",
-  "ipimalim",
-  "ipcva",
-  "super",
-  "emae",
-  "emaecom",
-  "rem"
+  "fut"
  ],
- "errores": [
-  "Dólar futuro A3: HTTPError: 503 Server Error: Service Unavailable for url: https://a3mercados.com.ar/api/market-data/stream?streams=Dashboard",
-  "Confianza consumidor (UTDT): HTTPError: 403 Client Error: Forbidden for url: https://www.utdt.edu/ver_contenido.php?id_contenido=2575&id_item_menu=4982"
- ]
+ "errores": []
 }
