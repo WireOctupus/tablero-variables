@@ -1,5 +1,5 @@
 {
- "actualizado": "28/12/2026 20:19",
+ "actualizado": "29/12/2026 00:38",
  "items": {
   "maiz": {
    "ultimo": 291600.0,
@@ -51,10 +51,10 @@
    "anterior": 1.84
   },
   "ccl": {
-   "ultimo": 1744.52,
-   "periodo": "28/12/26",
-   "nota": "Infobae / Reuters, 28/12/2026 20:19",
-   "anterior": 1763.73
+   "ultimo": 1804.52,
+   "periodo": "29/12/26",
+   "nota": "Infobae / Reuters, 29/12/2026 00:38",
+   "anterior": 1744.52
   },
   "ipcalim": {
    "ultimo": 0.1,
@@ -117,7 +117,7 @@
   }
  },
  "fut": {
-  "captura": "28/12/2026 20:19",
+  "captura": "29/12/2026 00:38",
   "pos": [
    [
     "dic-26",
@@ -5393,6 +5393,10 @@
    [
     "28/12/26",
     1744.52
+   ],
+   [
+    "29/12/26",
+    1804.52
    ]
   ],
   "ipcalim": [
