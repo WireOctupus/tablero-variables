@@ -1,5 +1,5 @@
 {
- "actualizado": "29/12/2026 00:38",
+ "actualizado": "29/12/2026 01:52",
  "items": {
   "maiz": {
    "ultimo": 291600.0,
@@ -39,10 +39,10 @@
    "anterior": 331895.0
   },
   "super": {
-   "ultimo": -3.0,
-   "periodo": "sep-26",
-   "nota": "INDEC, Encuesta de supermercados, precios constantes, var. % i.a. (sep-26)",
-   "anterior": -3.7
+   "ultimo": -2.2,
+   "periodo": "oct-26",
+   "nota": "INDEC, Encuesta de supermercados, precios constantes, var. % i.a. (oct-26)",
+   "anterior": -3.1
   },
   "rem": {
    "ultimo": 1.94,
@@ -53,7 +53,7 @@
   "ccl": {
    "ultimo": 1804.52,
    "periodo": "29/12/26",
-   "nota": "Infobae / Reuters, 29/12/2026 00:38",
+   "nota": "Infobae / Reuters, 29/12/2026 01:52",
    "anterior": 1744.52
   },
   "ipcalim": {
@@ -117,7 +117,7 @@
   }
  },
  "fut": {
-  "captura": "29/12/2026 00:38",
+  "captura": "29/12/2026 01:52",
   "pos": [
    [
     "dic-26",
@@ -4336,7 +4336,11 @@
    ],
    [
     "sep-26",
-    -3.0
+    -3.1
+   ],
+   [
+    "oct-26",
+    -2.2
    ]
   ],
   "rem": [
@@ -9189,7 +9193,20 @@
   "maiz",
   "girasol",
   "inmag",
-  "fut"
+  "fut",
+  "ipc",
+  "ipcalim",
+  "ipim",
+  "ipimalim",
+  "ipcva",
+  "super",
+  "emae",
+  "emaecom",
+  "rem"
  ],
- "errores": []
+ "errores": [
+  "Confianza consumidor (UTDT): HTTPError: 403 Client Error: Forbidden for url: https://www.utdt.edu/ver_contenido.php?id_contenido=2575&id_item_menu=4982",
+  "Historia BNA (Ámbito): HTTPError: 500 Server Error: Internal Server Error for url: https://mercados.ambito.com//dolarnacion/historico-general/2025-12-22/2026-12-29",
+  "Historia CCL (Ámbito): HTTPError: 500 Server Error: Internal Server Error for url: https://mercados.ambito.com//dolarrava/cl/historico-general/2025-12-22/2026-12-29"
+ ]
 }
