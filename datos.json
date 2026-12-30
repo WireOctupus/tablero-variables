@@ -1,11 +1,11 @@
 {
- "actualizado": "30/12/2026 00:41",
+ "actualizado": "30/12/2026 17:11",
  "items": {
   "maiz": {
-   "ultimo": 287000.0,
-   "periodo": "28/12/26",
-   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 28/12/26",
-   "anterior": 291600.0
+   "ultimo": 290000.0,
+   "periodo": "29/12/26",
+   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 29/12/26",
+   "anterior": 287000.0
   },
   "tamar": {
    "ultimo": 25.1875,
@@ -33,10 +33,10 @@
    "anterior": 0.8
   },
   "trigoros": {
-   "ultimo": 332400.0,
-   "periodo": "28/12/26",
-   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 28/12/26",
-   "anterior": 332100.0
+   "ultimo": 335000.0,
+   "periodo": "29/12/26",
+   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 29/12/26",
+   "anterior": 332400.0
   },
   "super": {
    "ultimo": -2.2,
@@ -51,9 +51,9 @@
    "anterior": 1.84
   },
   "ccl": {
-   "ultimo": 1744.52,
+   "ultimo": 1757.13,
    "periodo": "30/12/26",
-   "nota": "Infobae / Reuters, 30/12/2026 00:41",
+   "nota": "Infobae / Reuters, 30/12/2026 17:11",
    "anterior": 1736.01
   },
   "ipcalim": {
@@ -73,8 +73,8 @@
   },
   "bna": {
    "ultimo": 1655.0,
-   "periodo": "29/12/26",
-   "nota": "Banco Nación, billete venta, 29/12/26",
+   "periodo": "30/12/26",
+   "nota": "Banco Nación, billete venta, 30/12/26",
    "anterior": 1655.0
   },
   "ipc": {
@@ -86,10 +86,10 @@
    "ia": 31.9
   },
   "girasol": {
-   "ultimo": 607900.0,
-   "periodo": "28/12/26",
-   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 28/12/26 (sin cotización: precio estimado por la Cámara)",
-   "anterior": 607500.0
+   "ultimo": 631800.0,
+   "periodo": "29/12/26",
+   "nota": "Pizarra Cámara Arbitral de Cereales de Rosario, 29/12/26",
+   "anterior": 607900.0
   },
   "inmag": {
    "ultimo": 4233.347,
@@ -117,67 +117,62 @@
   }
  },
  "fut": {
-  "captura": "30/12/2026 00:41",
+  "captura": "30/12/2026 17:11",
   "pos": [
    [
-    "dic-26",
-    1627.5,
-    1628.0
-   ],
-   [
     "ene-27",
-    1663.5,
-    1663.0
+    1664.0,
+    1663.5
    ],
    [
     "feb-27",
-    1694.5,
-    1693.5
+    1696.0,
+    1694.5
    ],
    [
     "mar-27",
-    1729.5,
-    1728.5
+    1732.5,
+    1729.5
    ],
    [
     "abr-27",
-    1764.0,
-    1762.5
+    1766.0,
+    1763.5
    ],
    [
     "may-27",
-    1795.0,
-    1795.0
+    1798.0,
+    1796.5
    ],
    [
     "jun-27",
-    1830.5,
-    1829.0
+    1837.5,
+    1830.5
    ],
    [
     "jul-27",
-    1866.5,
-    1865.0
+    1872.5,
+    1866.5
    ],
    [
     "ago-27",
-    1907.0,
-    1907.0
+    1910.0,
+    1906.5
    ],
    [
     "sep-27",
-    1961.0,
-    1960.0
+    1966.5,
+    1961.0
    ],
    [
     "oct-27",
     null,
-    2035.0
+    2030.0
    ],
    [
     "nov-27",
-    2105.0,
-    2115.0
+    2110.0,
+    2105.0
    ]
   ]
  },
@@ -1273,6 +1268,10 @@
    [
     "28/12/26",
     287000.0
+   ],
+   [
+    "29/12/26",
+    290000.0
    ]
   ],
   "tamar": [
@@ -4279,6 +4278,10 @@
    [
     "28/12/26",
     332400.0
+   ],
+   [
+    "29/12/26",
+    335000.0
    ]
   ],
   "super": [
@@ -5396,7 +5399,7 @@
    ],
    [
     "30/12/26",
-    1744.52
+    1757.13
    ]
   ],
   "ipcalim": [
@@ -5508,10 +5511,6 @@
    ]
   ],
   "bna": [
-   [
-    "29/12/25",
-    1475.0
-   ],
    [
     "30/12/25",
     1480.0
@@ -6462,6 +6461,10 @@
    ],
    [
     "29/12/26",
+    1655.0
+   ],
+   [
+    "30/12/26",
     1655.0
    ]
   ],
@@ -7479,6 +7482,10 @@
    [
     "28/12/26",
     607900.0
+   ],
+   [
+    "29/12/26",
+    631800.0
    ]
   ],
   "inmag": [
@@ -8122,10 +8129,6 @@
    ]
   ],
   "brecha": [
-   [
-    "29/12/25",
-    3.5403
-   ],
    [
     "30/12/25",
     2.7932
@@ -9077,6 +9080,10 @@
    [
     "29/12/26",
     5.0961
+   ],
+   [
+    "30/12/26",
+    6.171
    ]
   ],
   "emae": [
@@ -9197,18 +9204,7 @@
   "maiz",
   "girasol",
   "inmag",
-  "fut",
-  "ipc",
-  "ipcalim",
-  "ipim",
-  "ipimalim",
-  "ipcva",
-  "super",
-  "emae",
-  "emaecom",
-  "rem"
+  "fut"
  ],
- "errores": [
-  "Confianza consumidor (UTDT): HTTPError: 403 Client Error: Forbidden for url: https://www.utdt.edu/ver_contenido.php?id_contenido=2575&id_item_menu=4982"
- ]
+ "errores": []
 }
