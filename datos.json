@@ -1,5 +1,5 @@
 {
- "actualizado": "29/12/2026 17:44",
+ "actualizado": "29/12/2026 22:50",
  "items": {
   "maiz": {
    "ultimo": 287000.0,
@@ -53,7 +53,7 @@
   "ccl": {
    "ultimo": 1736.01,
    "periodo": "29/12/26",
-   "nota": "Infobae / Reuters, 29/12/2026 17:44",
+   "nota": "Infobae / Reuters, 29/12/2026 22:50",
    "anterior": 1744.52
   },
   "ipcalim": {
@@ -117,7 +117,7 @@
   }
  },
  "fut": {
-  "captura": "29/12/2026 17:44",
+  "captura": "29/12/2026 22:50",
   "pos": [
    [
     "dic-26",
