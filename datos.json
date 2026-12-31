@@ -1,5 +1,5 @@
 {
- "actualizado": "31/12/2026 00:49",
+ "actualizado": "31/12/2026 17:30",
  "items": {
   "maiz": {
    "ultimo": 289350.0,
@@ -51,9 +51,9 @@
    "anterior": 1.84
   },
   "ccl": {
-   "ultimo": 1736.01,
+   "ultimo": 1774.64,
    "periodo": "31/12/26",
-   "nota": "Infobae / Reuters, 31/12/2026 00:49",
+   "nota": "Infobae / Reuters, 31/12/2026 17:30",
    "anterior": 1757.13
   },
   "ipcalim": {
@@ -5403,7 +5403,7 @@
    ],
    [
     "31/12/26",
-    1736.01
+    1774.64
    ]
   ],
   "ipcalim": [
@@ -9207,19 +9207,9 @@
   "trigoros",
   "maiz",
   "girasol",
-  "inmag",
-  "fut",
-  "ipc",
-  "ipcalim",
-  "ipim",
-  "ipimalim",
-  "ipcva",
-  "super",
-  "emae",
-  "emaecom",
-  "rem"
+  "inmag"
  ],
  "errores": [
-  "Confianza consumidor (UTDT): HTTPError: 403 Client Error: Forbidden for url: https://www.utdt.edu/ver_contenido.php?id_contenido=2575&id_item_menu=4982"
+  "Dólar futuro A3: ValueError: no llegó la foto de precios"
  ]
 }
