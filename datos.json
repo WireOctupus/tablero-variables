@@ -1,5 +1,5 @@
 {
- "actualizado": "31/12/2026 22:52",
+ "actualizado": "01/01/2027 00:57",
  "items": {
   "maiz": {
    "ultimo": 289350.0,
@@ -51,10 +51,10 @@
    "anterior": 1.84
   },
   "ccl": {
-   "ultimo": 1774.64,
-   "periodo": "31/12/26",
-   "nota": "Infobae / Reuters, 31/12/2026 22:52",
-   "anterior": 1757.13
+   "ultimo": 1757.13,
+   "periodo": "01/01/27",
+   "nota": "Infobae / Reuters, 01/01/2027 00:57",
+   "anterior": 1774.64
   },
   "ipcalim": {
    "ultimo": 0.1,
@@ -180,11 +180,6 @@
   "inmag": {
    "pos": [
     [
-     "dic-25",
-     4046.7,
-     12
-    ],
-    [
      "ene-26",
      4135.0,
      12
@@ -245,7 +240,7 @@
      12
     ]
    ],
-   "parcial": "dic-26",
+   "parcial": null,
    "nota": "Promedio mensual del INMAG diario (días con índice calculado)"
   },
   "ipcva": {
@@ -4354,10 +4349,6 @@
   ],
   "ccl": [
    [
-    "31/12/25",
-    1524.82
-   ],
-   [
     "01/01/26",
     1524.82
    ],
@@ -5403,7 +5394,11 @@
    ],
    [
     "31/12/26",
-    1774.64
+    1762.29
+   ],
+   [
+    "01/01/27",
+    1757.13
    ]
   ],
   "ipcalim": [
@@ -9207,9 +9202,19 @@
   "trigoros",
   "maiz",
   "girasol",
-  "inmag"
+  "inmag",
+  "ipc",
+  "ipcalim",
+  "ipim",
+  "ipimalim",
+  "ipcva",
+  "super",
+  "emae",
+  "emaecom",
+  "rem"
  ],
  "errores": [
-  "Dólar futuro A3: ValueError: no llegó la foto de precios"
+  "Dólar futuro A3: ValueError: no llegó la foto de precios",
+  "Confianza consumidor (UTDT): HTTPError: 403 Client Error: Forbidden for url: https://www.utdt.edu/ver_contenido.php?id_contenido=2575&id_item_menu=4982"
  ]
 }
